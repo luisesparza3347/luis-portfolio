@@ -1,0 +1,220 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import SiteFooter from '../../components/SiteFooter.astro';
+import ContactLinks from '../../components/ContactLinks.astro';
+import LensChip from '../../components/LensChip.astro';
+import { LENSES, LENS_ORDER } from '../../data/lenses';
+
+const items = (await getCollection('work')).sort((a, b) => a.data.order - b.data.order);
+
+const filters = [
+  { key: 'all', label: 'All', count: items.length, base: 'var(--c-ink)', tint: 'transparent', ink: 'var(--c-ink)' },
+  ...LENS_ORDER.map((key) => {
+    const l = LENSES[key];
+    return {
+      key,
+      label: l.name,
+      count: items.filter((i) => i.data.lenses.includes(key)).length,
+      base: `var(--c-${l.token})`,
+      tint: `var(--c-${l.token}-tint)`,
+      ink: `var(--c-${l.token}-ink)`,
+    };
+  }),
+];
+---
+
+<BaseLayout title="Luis Esparza, Work" active="work">
+  <section class="intro">
+    <h1>Work</h1>
+    <p>
+      Projects, internship work and case competitions. Most pieces cross more than one area, so they carry more than one
+      tag.
+    </p>
+  </section>
+
+  <div class="filters" id="work-filters" role="group" aria-label="Filter by area">
+    {
+      filters.map((f) => (
+        <button
+          type="button"
+          data-lens={f.key}
+          aria-pressed={f.key === 'all' ? 'true' : 'false'}
+          style={`--base: ${f.base}; --tint: ${f.tint}; --ink: ${f.ink}`}
+        >
+          {f.label} <span class="count">{f.count}</span>
+        </button>
+      ))
+    }
+  </div>
+
+  <div id="work-list">
+    {
+      items.map((w) => (
+        <a class="row" href={`/work/${w.id}`} data-lenses={w.data.lenses.join(' ')}>
+          <span class="kind">{w.data.kind}</span>
+          <span class="head">
+            <span class="rt">{w.data.title}</span>
+            <span class="stack">{w.data.stack}</span>
+          </span>
+          <span class="line">{w.data.summary}</span>
+          <span class="chips">
+            {w.data.lenses.map((k) => (
+              <LensChip lens={k} />
+            ))}
+          </span>
+        </a>
+      ))
+    }
+  </div>
+
+  <!--
+    Lens filter. Inline and synchronous on purpose (fork 13): it runs as soon as the
+    list is parsed, so arriving at /work?lens=strategy never paints all rows first.
+    Clicks sync ?lens= with replaceState (fork 12). Without JS every row shows.
+  -->
+  <script is:inline>
+    (() => {
+      const buttons = document.querySelectorAll('#work-filters button[data-lens]');
+      const rows = document.querySelectorAll('#work-list [data-lenses]');
+      const valid = new Set(Array.from(buttons, (b) => b.dataset.lens));
+
+      const apply = (lens, syncUrl) => {
+        if (!valid.has(lens)) lens = 'all';
+        buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.lens === lens)));
+        rows.forEach((r) => {
+          r.hidden = lens !== 'all' && !r.dataset.lenses.split(' ').includes(lens);
+        });
+        if (syncUrl) {
+          const url = new URL(location.href);
+          if (lens === 'all') url.searchParams.delete('lens');
+          else url.searchParams.set('lens', lens);
+          history.replaceState(history.state, '', url);
+        }
+      };
+
+      apply(new URLSearchParams(location.search).get('lens') ?? 'all', false);
+      buttons.forEach((b) => b.addEventListener('click', () => apply(b.dataset.lens, true)));
+    })();
+  </script>
+
+  <SiteFooter slot="footer" rule={false} padTop={48} muted>
+    <span>
+      Coming next: a corporate card spend warehouse in dbt, and accounting and inventory software for my family's
+      wholesale nursery.
+    </span>
+    <ContactLinks layout="inline" email="none" />
+  </SiteFooter>
+</BaseLayout>
+
+<style>
+  .intro {
+    padding: 72px 0 40px;
+  }
+  h1 {
+    margin: 0;
+    font-family: var(--font-serif);
+    font-weight: 400;
+    font-size: clamp(40px, 5vw, 60px);
+    letter-spacing: -0.015em;
+  }
+  .intro p {
+    margin: 16px 0 0;
+    max-width: 640px;
+    font-size: 18px;
+    line-height: 1.6;
+    color: var(--c-text-2);
+  }
+
+  /* Filter pills. Off: lens tint with lens ink text. On: solid lens color. All is outlined ink. */
+  .filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding-bottom: 28px;
+    border-bottom: 1px solid var(--c-ink);
+  }
+  .filters button {
+    min-height: 44px;
+    padding: 0 18px;
+    border-radius: 999px;
+    font-size: 15px;
+    border: 1px solid var(--base);
+    background: var(--tint);
+    color: var(--ink);
+  }
+  .filters button[aria-pressed='true'] {
+    background: var(--base);
+    color: var(--c-bg);
+  }
+  .count {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    opacity: 0.75;
+  }
+
+  /* Rows */
+  .row {
+    display: grid;
+    grid-template-columns: 72px minmax(0, 1fr) minmax(0, 1.3fr) 190px;
+    gap: 24px;
+    align-items: baseline;
+    padding: 24px 0;
+    border-bottom: 1px solid var(--c-rule);
+  }
+  /* display: grid would otherwise override the hidden attribute. */
+  .row[hidden] {
+    display: none;
+  }
+  .row,
+  .row:hover {
+    color: var(--c-ink);
+  }
+  .row:hover .rt {
+    color: var(--c-analytics);
+  }
+  .kind,
+  .stack {
+    font-family: var(--font-mono);
+    color: var(--c-muted);
+  }
+  .kind {
+    font-size: 13px;
+  }
+  .stack {
+    font-size: 12px;
+  }
+  .head {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .rt {
+    font-family: var(--font-serif);
+    font-size: 24px;
+    line-height: 1.25;
+  }
+  .line {
+    font-size: 15px;
+    line-height: 1.55;
+    color: var(--c-text-2);
+  }
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    justify-content: flex-end;
+  }
+
+  /* Same stacking rule as Home (fork 10). */
+  @media (max-width: 860px) {
+    .row {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 8px;
+    }
+    .chips {
+      justify-content: flex-start;
+      margin-top: 4px;
+    }
+  }
+</style>

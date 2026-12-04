@@ -1,0 +1,42 @@
+---
+/**
+ * Numbered steps (01, 02, ...). Wrap a plain Markdown ordered list:
+ *
+ *   <Steps>
+ *   1. First step.
+ *   2. Second step.
+ *   </Steps>
+ *
+ * The 01/02 labels are the list's own numbering, formatted by CSS.
+ */
+---
+
+<div class="steps"><slot /></div>
+
+<style>
+  .steps :global(ol) {
+    margin: 0 0 16px;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    counter-reset: step;
+  }
+  .steps :global(li) {
+    display: grid;
+    grid-template-columns: 40px minmax(0, 1fr);
+    gap: 12px;
+    font-size: 17px;
+    line-height: 1.65;
+    color: var(--c-text);
+    counter-increment: step;
+  }
+  .steps :global(li)::before {
+    content: counter(step, decimal-leading-zero);
+    font-family: var(--font-mono);
+    font-size: 14px;
+    color: var(--accent);
+    padding-top: 4px;
+  }
+</style>

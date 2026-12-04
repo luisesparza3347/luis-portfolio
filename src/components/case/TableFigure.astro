@@ -1,0 +1,46 @@
+---
+/**
+ * Tinted frame around a Markdown table, with a caption. The table itself is
+ * written in the MDX body, so its cells are exactly what's typed there.
+ */
+interface Props {
+  caption: string;
+}
+
+const { caption } = Astro.props;
+---
+
+<figure class="table-figure">
+  <slot />
+  <figcaption>{caption}</figcaption>
+</figure>
+
+<style>
+  .table-figure {
+    margin: 0 0 24px;
+    background: var(--accent-tint);
+    padding: 16px;
+    overflow-x: auto;
+  }
+  .table-figure :global(table) {
+    width: 100%;
+    border-collapse: collapse;
+  }
+  .table-figure :global(th) {
+    text-align: left;
+    padding: 10px 12px;
+    font-size: 13px;
+    font-weight: 500;
+    border-bottom: 1px solid var(--c-ink);
+  }
+  .table-figure :global(td) {
+    padding: 10px 12px;
+    font-size: 14px;
+    border-bottom: 1px solid var(--c-rule);
+  }
+  figcaption {
+    font-size: 13px;
+    color: var(--c-muted);
+    margin-top: 10px;
+  }
+</style>

@@ -1,0 +1,67 @@
+---
+/**
+ * Horizontal bar chart. Dumb on purpose: `value` is the printed label and
+ * `width` is the bar length, both copied from the mockup as given. Nothing
+ * is derived from the other.
+ */
+interface Props {
+  rows: { label: string; value: string; width: string }[];
+  caption: string;
+}
+
+const { rows, caption } = Astro.props;
+---
+
+<figure class="bars">
+  {
+    rows.map((r) => (
+      <div class="row">
+        <span class="bar-label">{r.label}</span>
+        <span class="track">
+          <span class="bar" style={`width: ${r.width}`} />
+        </span>
+        <span class="value">{r.value}</span>
+      </div>
+    ))
+  }
+  <figcaption>{caption}</figcaption>
+</figure>
+
+<style>
+  .bars {
+    margin: 0 0 24px;
+    padding: 24px;
+    background: var(--accent-tint);
+  }
+  .row {
+    display: grid;
+    grid-template-columns: 120px minmax(0, 1fr) 70px;
+    gap: 14px;
+    align-items: center;
+    margin-bottom: 12px;
+  }
+  .bar-label {
+    font-size: 14px;
+    color: var(--c-text);
+  }
+  .track {
+    height: 22px;
+    background: #ffffff;
+  }
+  .bar {
+    display: block;
+    height: 22px;
+    background: var(--accent);
+  }
+  .value {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    color: var(--c-text);
+    text-align: right;
+  }
+  figcaption {
+    font-size: 13px;
+    color: var(--c-muted);
+    margin-top: 6px;
+  }
+</style>

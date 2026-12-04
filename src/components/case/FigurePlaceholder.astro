@@ -1,0 +1,53 @@
+---
+/**
+ * Stand-in for a figure Luis hasn't supplied. Always shows the visible
+ * [PLACEHOLDER] tag so it can't ship unnoticed.
+ */
+import Placeholder from '../Placeholder.astro';
+
+interface Props {
+  /** What goes here, e.g. "Chart from the repo". */
+  what: string;
+  /** Description of the real figure, from the mockup. */
+  description: string;
+}
+
+const { what, description } = Astro.props;
+---
+
+<figure class="figure-placeholder">
+  <figcaption>
+    <Placeholder note={what} />
+    <span class="what">{what}</span>
+    <span>{description}</span>
+  </figcaption>
+</figure>
+
+<style>
+  .figure-placeholder {
+    margin: 0 0 24px;
+    border: 1px solid var(--c-rule);
+    background: #f2f1ec;
+    height: 340px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 24px;
+    box-sizing: border-box;
+  }
+  figcaption {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    color: var(--c-muted);
+    line-height: 1.6;
+  }
+  .what {
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+</style>

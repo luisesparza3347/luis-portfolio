@@ -1,0 +1,15 @@
+---
+/** Small muted aside, e.g. "This is a public randomized experiment I analyzed...". */
+---
+
+<p class="note"><slot /></p>
+
+<style>
+  /* Scoped under .body so it outranks the page's `.body p` (18px) rule. */
+  :global(.body) .note {
+    margin: 0 0 18px;
+    font-size: 14px;
+    line-height: 1.7;
+    color: var(--c-muted);
+  }
+</style>

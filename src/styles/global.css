@@ -39,10 +39,14 @@
   --link-hover: var(--c-analytics);
 }
 
-/* Case study and deck pages color body links with their lens (mockup helmet styles). */
-[data-accent='analytics'] { --link: var(--c-analytics); --link-hover: var(--c-ink); }
-[data-accent='data']      { --link: var(--c-data);      --link-hover: var(--c-ink); }
-[data-accent='strategy']  { --link: var(--c-strategy);  --link-hover: var(--c-ink); }
+/*
+ * Case study and deck pages take their first lens as an accent: body links,
+ * stat blocks, flows, tables and step numbers all read these three vars.
+ */
+[data-accent='analytics'] { --accent: var(--c-analytics); --accent-ink: var(--c-analytics-ink); --accent-tint: var(--c-analytics-tint); }
+[data-accent='data']      { --accent: var(--c-data);      --accent-ink: var(--c-data-ink);      --accent-tint: var(--c-data-tint); }
+[data-accent='strategy']  { --accent: var(--c-strategy);  --accent-ink: var(--c-strategy-ink);  --accent-tint: var(--c-strategy-tint); }
+[data-accent] { --link: var(--accent); --link-hover: var(--c-ink); }
 
 body {
   margin: 0;

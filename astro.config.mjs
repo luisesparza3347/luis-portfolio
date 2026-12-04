@@ -1,8 +1,12 @@
 // @ts-check
 import { defineConfig, fontProviders } from 'astro/config';
+import mdx from '@astrojs/mdx';
 
 // https://astro.build/config
 export default defineConfig({
+  // Case study and deck bodies are MDX so they can use the small block components.
+  integrations: [mdx()],
+
   // Self-hosted at build time from Google Fonts. Weights match the mockups'
   // css2 URL: Newsreader opsz 6..72 at 400/500, Plex Sans and Mono at 400/500.
   fonts: [

@@ -3,12 +3,14 @@ import { LENSES, type LensKey } from '../data/lenses';
 
 interface Props {
   lens: LensKey;
+  /** Full lens name ("Data Engineering") instead of the short chip label. Case page breadcrumbs use it. */
+  full?: boolean;
 }
 
 const l = LENSES[Astro.props.lens];
 ---
 
-<span class="chip" style={`--fg: var(--c-${l.token}-ink); --bg: var(--c-${l.token}-tint)`}>{l.chip}</span>
+<span class="chip" style={`--fg: var(--c-${l.token}-ink); --bg: var(--c-${l.token}-tint)`}>{Astro.props.full ? l.name : l.chip}</span>
 
 <style>
   .chip {

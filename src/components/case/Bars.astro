@@ -64,4 +64,18 @@ const { rows, caption } = Astro.props;
     color: var(--c-muted);
     margin-top: 6px;
   }
+
+  /* Phones: label on its own line so the bar gets the full width; value stays beside the bar. */
+  @media (max-width: 640px) {
+    .row {
+      grid-template-columns: minmax(0, 1fr) auto;
+      grid-template-areas:
+        'label label'
+        'track value';
+      gap: 6px 14px;
+    }
+    .bar-label { grid-area: label; }
+    .track { grid-area: track; }
+    .value { grid-area: value; }
+  }
 </style>

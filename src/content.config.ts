@@ -1,23 +1,30 @@
-import { defineCollection, reference } from 'astro:content';
+import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
 
 export const LENS_KEYS = ['analytics', 'data-engineering', 'strategy'] as const;
 
+/** Groups for ordering. Every list of work sorts by this order first, then by `order` within a kind. */
+export const KINDS = ['professional', 'project', 'competition'] as const;
+
 /** Fields every piece has: the Work index card and the optional Home row. */
 const base = {
   title: z.string(),
-  /** Left column on the Work index. */
-  kind: z.enum(['Project', 'Disney', '4M', 'Case']),
+  /** Link label where the title is too long, e.g. the "Next:" link on case pages. Defaults to title. */
+  shortTitle: z.string().optional(),
+  /** Sort group: professional work, then projects, then competitions. */
+  kind: z.enum(KINDS),
+  /** Left column label on the Work index. */
+  tag: z.enum(['Project', 'Disney', '4M', 'Case']),
   /** Mono line under the title on the Work index. */
   stack: z.string(),
   /** One-paragraph summary on the Work index. */
   summary: z.string(),
   /** Lens tags, in the order the chips appear. The first one sets the page accent. */
   lenses: z.array(z.enum(LENS_KEYS)).min(1),
-  /** Position on the Work index. */
+  /** Position within its kind (see sortWork in src/data/work.ts). */
   order: z.number().int(),
-  /** Present only for pieces in Home's "Selected work", which has its own copy and order. */
+  /** Present only for pieces in Home's "Selected work", which has its own copy, and its own order within each kind. */
   home: z
     .object({
       order: z.number().int(),
@@ -27,8 +34,6 @@ const base = {
       title: z.string().optional(),
     })
     .optional(),
-  /** Footer link. The mockups chain pages in their own order with their own labels. */
-  next: z.object({ slug: reference('work'), label: z.string() }).optional(),
 };
 
 /**

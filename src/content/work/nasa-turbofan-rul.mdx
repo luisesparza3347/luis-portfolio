@@ -1,7 +1,8 @@
 ---
 title: "NASA Turbofan Remaining Useful Life"
 format: case
-kind: Project
+kind: project
+tag: Project
 stack: "Python · XGBoost · TensorFlow"
 summary: "Cycles-to-failure from 21 sensor channels across 700+ engines. 11.5 to 15.0 RMSE across all four datasets and 25% fewer late predictions than the baseline."
 lenses: [analytics]
@@ -21,7 +22,6 @@ stats:
   - { value: "11.5 to 15.0", caption: "RMSE in cycles across all four datasets, capped-label LSTM" }
   - { value: "25%", caption: "fewer late predictions than the uncapped baseline" }
   - { value: "700+", caption: "engines and 21 sensor channels processed" }
-next: { slug: ab-testing, label: "A/B Testing and Experiment Design" }
 ---
 import Steps from '../../components/case/Steps.astro';
 import FigurePlaceholder from '../../components/case/FigurePlaceholder.astro';

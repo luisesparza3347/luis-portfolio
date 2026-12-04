@@ -1,24 +1,29 @@
 ---
-import { getCollection, getEntry, render } from 'astro:content';
+import { getCollection, render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import SiteFooter from '../../components/SiteFooter.astro';
 import LensChip from '../../components/LensChip.astro';
 import { LENSES } from '../../data/lenses';
+import { sortWork } from '../../data/work';
 
 // Case studies only for now. Decks get their template in Phase 6.
 export async function getStaticPaths() {
-  const cases = await getCollection('work', (e) => e.data.format === 'case');
-  return cases.map((entry) => ({ params: { slug: entry.id }, props: { entry } }));
+  // The "Next:" chain follows the site order and wraps from the last case to the first.
+  // When decks get pages in Phase 6 they join the chain here.
+  const cases = sortWork(await getCollection('work', (e) => e.data.format === 'case'));
+  return cases.map((entry, i) => {
+    const n = cases[(i + 1) % cases.length];
+    return { params: { slug: entry.id }, props: { entry, next: { href: `/work/${n.id}`, label: n.data.shortTitle ?? n.data.title } } };
+  });
 }
 
-const { entry } = Astro.props;
+const { entry, next } = Astro.props;
 if (entry.data.format !== 'case') throw new Error(`${entry.id} is not a case study`);
 const data = entry.data;
 
 const { Content, headings } = await render(entry);
 const toc = headings.filter((h) => h.depth === 2);
 
-const next = data.next ? { href: `/work/${(await getEntry(data.next.slug))!.id}`, label: data.next.label } : undefined;
 const accent = LENSES[data.lenses[0]].token;
 ---
 

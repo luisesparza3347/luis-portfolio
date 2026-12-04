@@ -5,8 +5,9 @@ import SiteFooter from '../../components/SiteFooter.astro';
 import ContactLinks from '../../components/ContactLinks.astro';
 import LensChip from '../../components/LensChip.astro';
 import { LENSES, LENS_ORDER } from '../../data/lenses';
+import { sortWork } from '../../data/work';
 
-const items = (await getCollection('work')).sort((a, b) => a.data.order - b.data.order);
+const items = sortWork(await getCollection('work'));
 
 const filters = [
   { key: 'all', label: 'All', count: items.length, base: 'var(--c-ink)', tint: 'transparent', ink: 'var(--c-ink)' },
@@ -52,7 +53,7 @@ const filters = [
     {
       items.map((w) => (
         <a class="row" href={`/work/${w.id}`} data-lenses={w.data.lenses.join(' ')}>
-          <span class="kind">{w.data.kind}</span>
+          <span class="kind">{w.data.tag}</span>
           <span class="head">
             <span class="rt">{w.data.title}</span>
             <span class="stack">{w.data.stack}</span>

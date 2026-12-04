@@ -1,7 +1,8 @@
 ---
 title: "Bain Case Competition"
 format: deck
-kind: Case
+kind: competition
+tag: Case
 stack: "3rd of 43 · Apr 2026"
 summary: "Nike lost shelf space to On and Hoka after going direct. Three plays, a premium sustainable line with refurbishment, selective wholesale partnerships, and a paid Nike+ Pro subscription."
 lenses: [strategy]

@@ -1,7 +1,8 @@
 ---
 title: "A/B Testing and Experiment Design"
 format: case
-kind: Project
+kind: project
+tag: Project
 stack: "Python · SciPy · statsmodels · Jupyter"
 summary: "Pre-registered readout of the 64K-customer Hillstrom email test with SRM checks, Holm correction and BCa bootstrap intervals. +0.68pp conversion and about $49K incremental revenue per send, plus a marketplace interference simulation."
 lenses: [analytics]
@@ -21,7 +22,6 @@ stats:
   - { value: "+0.68pp", caption: "conversion lift for the winning email, Holm-corrected" }
   - { value: "$49K", caption: "projected incremental revenue per send, interval $28K to $72K" }
   - { value: "22", caption: "pre-registered segment cuts under Benjamini-Hochberg control" }
-next: { slug: california-housing, label: "California Housing Market" }
 ---
 import Steps from '../../components/case/Steps.astro';
 import Bars from '../../components/case/Bars.astro';

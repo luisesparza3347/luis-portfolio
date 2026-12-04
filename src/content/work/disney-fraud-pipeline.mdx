@@ -1,7 +1,8 @@
 ---
 title: "Fraud Data Pipeline"
 format: case
-kind: Disney
+kind: professional
+tag: Disney
 stack: "Python · SQL · APIs"
 summary: "Ingests third-party fraud data by API, validates it against internal tables and loads only new records with a datestamped audit trail. Replaced a 1-hour manual process."
 lenses: [data-engineering]
@@ -17,7 +18,6 @@ stats:
   - { value: "1 hr", caption: "manual process replaced on every run" }
   - { value: "New only", caption: "records sent, checked against everything sent before" }
   - { value: "Logged", caption: "every send datestamped in an audit trail" }
-next: { slug: 4m-color-nursery, label: "4M Color Nursery" }
 ---
 import Steps from '../../components/case/Steps.astro';
 import Flow from '../../components/case/Flow.astro';

@@ -1,7 +1,8 @@
 ---
 title: "California Housing Market"
 format: case
-kind: Project
+kind: project
+tag: Project
 stack: "Python · Docker · Kubernetes · Power BI"
 summary: "OLS with HAC errors over 35 years of FRED data. Price growth is mostly momentum (R² 0.67), and a CronJob keeps the data and dashboard current."
 lenses: [analytics, data-engineering]
@@ -21,7 +22,6 @@ stats:
   - { value: "0.67", caption: "R² on quarterly price growth, with HAC standard errors" }
   - { value: "140", caption: "quarters of California data, 1990 to 2024" }
   - { value: "5", caption: "economic series refreshed on a schedule by a Kubernetes CronJob" }
-next: { slug: disney-dilution-forecasting, label: "Dilution Forecasting App" }
 ---
 import Flow from '../../components/case/Flow.astro';
 import TableFigure from '../../components/case/TableFigure.astro';

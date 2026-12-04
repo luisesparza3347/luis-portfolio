@@ -6,10 +6,12 @@ import ContactLinks from '../components/ContactLinks.astro';
 import LensChip from '../components/LensChip.astro';
 import LensGlyph from '../components/LensGlyph.astro';
 import { LENSES, LENS_ORDER } from '../data/lenses';
+import { sortWork } from '../data/work';
 
-const selected = (await getCollection('work'))
-  .flatMap((entry) => (entry.data.home ? [{ ...entry, home: entry.data.home }] : []))
-  .sort((a, b) => a.home.order - b.home.order);
+const selected = sortWork(
+  (await getCollection('work')).flatMap((entry) => (entry.data.home ? [{ ...entry, home: entry.data.home }] : [])),
+  (e) => e.home.order,
+);
 
 const lenses = LENS_ORDER.map((key) => LENSES[key]);
 ---

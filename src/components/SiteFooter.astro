@@ -1,0 +1,42 @@
+---
+/**
+ * Footer shell. Every page type puts different content here (contact block on
+ * Home, "Coming next" on Work, prev/next on case and deck pages), so the
+ * content goes in the slot and only spacing, rule and color live here.
+ *
+ * Mockup values: Home padTop 40 gap 32; Work no rule, padTop 48, muted;
+ * case, deck and Outside pages use the defaults.
+ */
+interface Props {
+  rule?: boolean;
+  padTop?: number;
+  gap?: number;
+  muted?: boolean;
+}
+
+const { rule = true, padTop = 32, gap = 24, muted = false } = Astro.props;
+---
+
+<footer
+  class:list={['site-footer', { rule, muted }]}
+  style={`--pad-top: ${padTop}px; --gap: ${gap}px`}
+>
+  <slot />
+</footer>
+
+<style>
+  .site-footer {
+    padding: var(--pad-top) 0 64px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--gap);
+    font-size: 15px;
+  }
+  .rule {
+    border-top: 1px solid var(--c-ink);
+  }
+  .muted {
+    color: var(--c-muted);
+  }
+</style>

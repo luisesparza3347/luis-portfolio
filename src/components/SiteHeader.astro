@@ -1,0 +1,83 @@
+---
+import Placeholder from './Placeholder.astro';
+
+interface Props {
+  /** Section to underline in the nav. Only the Work index and Outside pages do this in the mockups. */
+  active?: 'work' | 'outside';
+}
+
+const { active } = Astro.props;
+
+const RESUME_HREF = '/Luis_Esparza_Resume.pdf';
+---
+
+<header class="site-header">
+  <a class="name" href="/">Luis Esparza</a>
+  <nav aria-label="Main">
+    <a href="/work" aria-current={active === 'work' ? 'page' : undefined}>Work</a>
+    <a href="/#experience">Experience</a>
+    <a href="/outside" aria-current={active === 'outside' ? 'page' : undefined}>Outside work</a>
+    <span class="resume">
+      <a href={RESUME_HREF}>Resume (PDF)</a>
+      <Placeholder note="Resume PDF not supplied yet. Add public/Luis_Esparza_Resume.pdf" />
+    </span>
+  </nav>
+</header>
+
+<style>
+  .site-header {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    justify-content: space-between;
+    align-items: baseline;
+    padding: 32px 0 20px;
+    border-bottom: 1px solid var(--c-ink);
+  }
+
+  /* Header links stay ink on every page. Lens pages don't recolor them on hover. */
+  a {
+    color: var(--c-ink);
+  }
+  a:hover {
+    color: var(--header-hover, var(--c-analytics));
+  }
+  :global([data-accent]) .site-header {
+    --header-hover: var(--c-ink);
+  }
+
+  .name {
+    font-family: var(--font-serif);
+    font-size: 24px;
+  }
+
+  nav {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 28px;
+    font-size: 15px;
+  }
+
+  [aria-current='page'] {
+    text-decoration: underline;
+    text-underline-offset: 6px;
+  }
+
+  .resume {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 8px;
+  }
+  .resume a,
+  .resume a:hover {
+    color: var(--c-analytics);
+    font-weight: 500;
+  }
+
+  @media (max-width: 640px) {
+    nav {
+      gap: 10px 20px;
+    }
+  }
+</style>

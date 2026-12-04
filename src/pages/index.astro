@@ -1,16 +1,30 @@
 ---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import ContactLinks from '../components/ContactLinks.astro';
 ---
 
-<html lang="en">
-	<head>
-		<meta charset="utf-8" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<link rel="icon" href="/favicon.ico" />
-		<meta name="viewport" content="width=device-width" />
-		<meta name="generator" content={Astro.generator} />
-		<title>Astro</title>
-	</head>
-	<body>
-		<h1>Astro</h1>
-	</body>
-</html>
+<BaseLayout title="Luis Esparza, Home">
+  <!-- Home page body arrives in Phase 3. The footer below is the final one from Main.html. -->
+  <section class="stub">
+    <p class="label">Home page, Phase 3</p>
+  </section>
+
+  <SiteFooter slot="footer" padTop={40} gap={32}>
+    <p class="open">Open to analytics, data engineering and strategy roles.</p>
+    <ContactLinks layout="stack" email="address" />
+  </SiteFooter>
+</BaseLayout>
+
+<style>
+  .stub {
+    padding: 88px 0;
+  }
+  .open {
+    margin: 0;
+    max-width: 520px;
+    font-family: var(--font-serif);
+    font-size: 26px;
+    line-height: 1.3;
+  }
+</style>

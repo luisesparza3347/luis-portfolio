@@ -1,0 +1,47 @@
+---
+import { Font } from 'astro:assets';
+import SiteHeader from '../components/SiteHeader.astro';
+import '../styles/global.css';
+
+interface Props {
+  /** Full document title, e.g. "Luis Esparza, Work" (mockup format). */
+  title: string;
+  description?: string;
+  /** Nav item to underline. */
+  active?: 'work' | 'outside';
+  /** Lens color for body links on case study and deck pages. */
+  accent?: 'analytics' | 'data' | 'strategy';
+}
+
+const {
+  title,
+  description = 'Luis Esparza. Analytics, data engineering and strategy.',
+  active,
+  accent,
+} = Astro.props;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" href="/favicon.ico" />
+    <meta name="generator" content={Astro.generator} />
+    <Font cssVariable="--font-sans" preload={[{ weight: '400' }]} />
+    <Font cssVariable="--font-serif" />
+    <Font cssVariable="--font-mono" />
+  </head>
+  <body data-accent={accent}>
+    <div class="container">
+      <SiteHeader active={active} />
+      <main>
+        <slot />
+      </main>
+      <slot name="footer" />
+    </div>
+  </body>
+</html>

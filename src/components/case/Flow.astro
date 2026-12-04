@@ -1,42 +1,83 @@
 ---
-/** Box-and-arrow flow. Data in, markup out. No computation. */
+/**
+ * Box-and-arrow flow. Data in, markup out: no data is computed. The only
+ * derived values are layout:
+ *  - one grid column per step, with a narrow arrow column between each pair;
+ *  - the width below which the flow stacks vertically, from the step count.
+ *
+ * Stacking follows the flow's own width (a container query), not the
+ * viewport, because the space it gets depends on whether the TOC sits beside
+ * the article. It stays one row only while every box can hold its longest
+ * word, so no word is ever split mid-word.
+ */
 interface Props {
   steps: { label: string; text: string }[];
 }
 
 const { steps } = Astro.props;
+const n = steps.length;
+
+/** Narrowest box that still fits the longest words in use ("reservations", "datestamped"), padding included. */
+const BOX_MIN = 120;
+/** Arrow column plus the two column gaps around it. */
+const ARROW_TRACK = 30;
+/** Below this container width the flow stacks: 5 steps 720px, 4 steps 570px, 3 steps 420px. */
+const stackBelow = n * BOX_MIN + (n - 1) * ARROW_TRACK;
+
+// box | arrow | box | arrow | ... | box
+const columns = steps.map(() => 'minmax(0, 1fr)').join(' auto ');
+
+/*
+ * Generated per step count because a container query condition can't read a
+ * custom property. Selectors are prefixed with .flow-wrap so they outrank the
+ * scoped one-row styles below at any position in the document.
+ */
+const stackCss = `
+@container flow (max-width: ${stackBelow - 0.02}px) {
+  .flow-wrap .flow[data-steps="${n}"] { display: flex; flex-direction: column; gap: 10px; }
+  .flow-wrap .flow[data-steps="${n}"] .arrow { font-size: 20px; }
+  .flow-wrap .flow[data-steps="${n}"] .arrow-right { display: none; }
+  .flow-wrap .flow[data-steps="${n}"] .arrow-down { display: inline; }
+}`;
 ---
 
-<div class="flow">
-  {
-    steps.map((s, i) => (
-      <>
-        {i > 0 && (
-          <span class="arrow" aria-hidden="true">
-            <span class="arrow-right">→</span>
-            <span class="arrow-down">↓</span>
-          </span>
-        )}
-        <div class="box">
-          <span class="flow-label">{s.label}</span>
-          <span class="text">{s.text}</span>
-        </div>
-      </>
-    ))
-  }
+<style is:inline set:html={stackCss}></style>
+<div class="flow-wrap">
+  <div class="flow" data-steps={n} style={`--flow-columns: ${columns}`}>
+    {
+      steps.map((s, i) => (
+        <>
+          {i > 0 && (
+            <span class="arrow" aria-hidden="true">
+              <span class="arrow-right">→</span>
+              <span class="arrow-down">↓</span>
+            </span>
+          )}
+          <div class="box">
+            <span class="flow-label">{s.label}</span>
+            <span class="text">{s.text}</span>
+          </div>
+        </>
+      ))
+    }
+  </div>
 </div>
 
 <style>
-  .flow {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
-    align-items: stretch;
+  .flow-wrap {
+    container: flow / inline-size;
     margin: 4px 0 24px;
   }
+
+  /* Wide enough: one row. Grid rows stretch, so every box gets the tallest box's height. */
+  .flow {
+    display: grid;
+    grid-template-columns: var(--flow-columns);
+    column-gap: 6px;
+    align-items: stretch;
+  }
   .box {
-    flex: 1 1 130px;
-    min-width: 120px;
+    min-width: 0;
     background: var(--accent-tint);
     padding: 14px 14px 16px;
     display: flex;
@@ -50,40 +91,25 @@ const { steps } = Astro.props;
     text-transform: uppercase;
     color: var(--accent-ink);
   }
+  /* Text wraps inside the box. break-word is a last-resort guard; the stacking threshold keeps words whole. */
   .text {
     font-size: 14px;
     line-height: 1.5;
     color: var(--c-text);
+    overflow-wrap: break-word;
   }
   .arrow {
     align-self: center;
-    font-size: 20px;
+    justify-self: center;
+    font-size: 18px;
+    line-height: 1;
     color: var(--accent-ink);
   }
+  /*
+   * Stacked mode (generated rule above) shows the down arrow: a real ↓ glyph,
+   * not a rotated →, which picks up colored ClearType fringes on Windows.
+   */
   .arrow-down {
     display: none;
-  }
-
-  /*
-   * Phones: one box per row with down arrows, so no arrow is left dangling at a
-   * line end. A real ↓ glyph, not a rotated →, which picks up colored ClearType
-   * fringes on Windows.
-   */
-  @media (max-width: 640px) {
-    .flow {
-      flex-direction: column;
-    }
-    .box {
-      flex: none;
-    }
-    .arrow {
-      line-height: 1;
-    }
-    .arrow-right {
-      display: none;
-    }
-    .arrow-down {
-      display: inline;
-    }
   }
 </style>

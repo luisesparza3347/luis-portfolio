@@ -1,0 +1,22 @@
+---
+import { LENSES, type LensKey } from '../data/lenses';
+
+interface Props {
+  lens: LensKey;
+}
+
+const l = LENSES[Astro.props.lens];
+---
+
+<span class="chip" style={`--fg: var(--c-${l.token}-ink); --bg: var(--c-${l.token}-tint)`}>{l.chip}</span>
+
+<style>
+  .chip {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    padding: 4px 8px;
+    border-radius: 3px;
+    color: var(--fg);
+    background: var(--bg);
+  }
+</style>

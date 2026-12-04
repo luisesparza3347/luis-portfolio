@@ -21,6 +21,14 @@
   --c-strategy-tint: #f7e6db;
   --c-travel: #6b3e7a;
   --c-travel-tint: #e8dcee;
+  /* Soft lens tones: link underlines on Home, label text on the dark banner */
+  --c-analytics-soft: #a9cdb9;
+  --c-data-soft: #afc4e6;
+  --c-strategy-soft: #e8b998;
+
+  /* "Outside work" banner on Home */
+  --c-forest: #16352a;
+  --c-paper: #f3f1ea;
 
   /* Layout */
   --content-max: 1120px;

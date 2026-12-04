@@ -1,0 +1,41 @@
+---
+title: "Buy vs. Grow and Account Cohorts"
+format: case
+kind: 4M
+stack: "SQL · Python · Power BI"
+summary: "A per-plant, per-season sourcing strategy from 7 years of sales that cut procurement costs 10%+, and a cohort analysis that lifted sales from lapsed accounts 13%+."
+lenses: [analytics, strategy]
+order: 6
+headline: "Grow it or buy it, and which customers to call"
+lede: "Two analyses at a wholesale plant nursery, built on seven years of sales data, that changed how it sources plants and which accounts it prioritizes."
+facts:
+  - { label: "Type", value: "Internship, May 2024 to Aug 2025" }
+  - { label: "Stack", value: "SQL (PostgreSQL), Python, Power BI, Excel" }
+  - { label: "Data", value: "7 years of sales, 50+ accounts, 40+ varieties" }
+  - { label: "Where", value: "4M Color Nursery, Chino, CA" }
+stats:
+  - { value: "10%+", caption: "lower procurement costs from the buy vs. grow strategy" }
+  - { value: "60%", caption: "of revenue came from just 10 accounts" }
+  - { value: "13%+", caption: "revenue lift from the declining accounts we targeted" }
+next: { slug: nasa-turbofan-rul, label: "NASA Turbofan Remaining Useful Life" }
+---
+import Flow from '../../components/case/Flow.astro';
+
+## Buy vs. grow
+
+For each plant, is it cheaper to grow it ourselves or buy it wholesale? I segmented seven years of sales by variety and season and priced in losses from plants that never reached maturity.
+
+The answer was different for almost every variety, and some flipped between winter and summer. The result was a grow-or-buy call per plant per season, tracked in a recurring Power BI dashboard, and it cut procurement costs by more than 10%.
+
+## Account cohorts
+
+<Flow
+  steps={[
+    { label: 'Segment', text: 'Accounts by purchase frequency and revenue over time' },
+    { label: 'Find', text: '60% of revenue in 10 accounts, 2 to 3 of them declining' },
+    { label: 'Act', text: 'Tailored in-person service, delivery and follow-ups' },
+    { label: 'Measure', text: '13%+ revenue lift over a 4-month window' },
+  ]}
+/>
+
+The concentration was the headline, but the useful part was that a few of the top accounts were quietly declining. With a lean team, attention had to be rationed, so outreach went to those accounts first. Their revenue rose 13%+ over the next four months while overall sales stayed flat.

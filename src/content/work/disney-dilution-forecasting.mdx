@@ -1,0 +1,67 @@
+---
+title: "Dilution Forecasting App"
+format: case
+kind: Disney
+stack: "Python · XGBoost · Streamlit · Snowflake"
+summary: "Dilution KPIs defined with stakeholders, forecast for 8 ships with XGBoost and a 5,000-run Monte Carlo at 90%+ backtested accuracy. Replaced a 3-hour manual analysis for a team of 30."
+lenses: [analytics, data-engineering]
+order: 3
+home:
+  order: 3
+  date: "2026"
+  title: "Dilution Forecasting App, Disney"
+  line: "XGBoost and a 5,000-run Monte Carlo inside a self-service Streamlit app, at 90%+ backtested accuracy."
+headline: "Forecasting what a promotion costs before it runs"
+lede: "A self-service forecasting app I built solo at Disney Cruise Line. Machine learning predicts how many guests will rebook into a cheaper promotion, and a simulation prices what that costs."
+facts:
+  - { label: "Type", value: "Internship, Disney Cruise Line, 2026" }
+  - { label: "Stack", value: "Python, SQL, Streamlit, XGBoost, Plotly, Azure" }
+  - { label: "Users", value: "Ship managers and revenue analysts" }
+  - { label: "Code", value: "Internal tool, not public" }
+stats:
+  - { value: "90%+", caption: "backtested accuracy against historical sailings" }
+  - { value: "8", caption: "ships forecast in one self-service app" }
+  - { value: "3 hrs", caption: "of manual analysis replaced for a team of 30" }
+next: { slug: disney-fraud-pipeline, label: "Fraud Data Pipeline" }
+---
+import Steps from '../../components/case/Steps.astro';
+import Flow from '../../components/case/Flow.astro';
+import Note from '../../components/case/Note.astro';
+
+## The problem
+
+When a promotion opens cheaper guarantee cabins, some guests who already booked cancel and rebook at the lower price. That’s dilution. Estimating it took about three hours of manual analysis each time.
+
+## How it works
+
+<Flow
+  steps={[
+    { label: 'Data', text: 'SQL pulls current reservations and sailing history' },
+    { label: 'Predict', text: 'XGBoost estimates how many reservations will switch' },
+    { label: 'Simulate', text: 'A 5,000-run Monte Carlo picks which ones, weighted by category' },
+    { label: 'Report', text: 'Best, likely and worst case loss in the app' },
+  ]}
+/>
+
+The two models are a chain. XGBoost handles the behavioral question of how many guests switch, using features like days to sail, booking mix and historical dilution. The Monte Carlo takes that count and draws which reservations switch using stratified weighted sampling, so the output is a range of revenue impact instead of a single guess.
+
+## What broke along the way
+
+<Steps>
+
+1. The first loss formula used a discount percentage, which failed because what a guest paid and the promotion price come from different points in time. Switching to a direct subtraction fixed it.
+2. Direct bookings and agency bookings carry different commissions, and one blended rate was overstating losses on direct guests.
+3. Guests don’t always rebook into the same kind of cabin. Some upgrade and some downgrade, and the mix varies by ship, so the model weights those paths per ship.
+4. A few cabin types weren’t in the rate tables, so they were excluded with a disclaimer, and a duplicate row in a reference table was quietly dropping cabins until I filtered it out.
+
+</Steps>
+
+## Shipping it
+
+I gathered requirements from ship managers and analysts, balanced asks that sometimes pulled in different directions, and iterated on their feedback through testing. The app caches results around the nightly data refresh and runs on Azure.
+
+## What I’d do next
+
+Older ships show a positive bias, because expensive reservations that rarely switch still pull the average loss up. I’m testing revenue-weighted sampling in the simulation to correct it.
+
+<Note>Internal details are generalized here. Numbers match what is public on my resume.</Note>

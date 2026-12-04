@@ -1,0 +1,62 @@
+---
+title: "NASA Turbofan Remaining Useful Life"
+format: case
+kind: Project
+stack: "Python · XGBoost · TensorFlow"
+summary: "Cycles-to-failure from 21 sensor channels across 700+ engines. 11.5 to 15.0 RMSE across all four datasets and 25% fewer late predictions than the baseline."
+lenses: [analytics]
+order: 2
+home:
+  order: 2
+  date: "Sept 2026"
+  line: "Predicting cycles to failure from 21 sensor channels, at 11.5 to 15.0 RMSE across all four datasets."
+headline: "Predicting when a jet engine will fail, from its sensor data"
+lede: "Remaining useful life models on NASA's C-MAPSS turbofan simulations, built so the error reads as maintenance lead time instead of an abstract score."
+facts:
+  - { label: "Type", value: "Solo project, Sept 2026" }
+  - { label: "Stack", value: "Python, SciPy, scikit-learn, XGBoost, TensorFlow" }
+  - { label: "Data", value: "C-MAPSS FD001 to FD004" }
+  - { label: "Code", value: "nasa-cmapss-rul on GitHub", href: "https://github.com/luisesparza3347/nasa-cmapss-rul" }
+stats:
+  - { value: "11.5 to 15.0", caption: "RMSE in cycles across all four datasets, capped-label LSTM" }
+  - { value: "25%", caption: "fewer late predictions than the uncapped baseline" }
+  - { value: "700+", caption: "engines and 21 sensor channels processed" }
+next: { slug: ab-testing, label: "A/B Testing and Experiment Design" }
+---
+import Steps from '../../components/case/Steps.astro';
+import FigurePlaceholder from '../../components/case/FigurePlaceholder.astro';
+import Placeholder from '../../components/Placeholder.astro';
+
+## The problem
+
+An engine that gets serviced too early wastes good hours. One that gets serviced too late is a safety problem. So a remaining useful life model is only useful if its mistakes lean the right way, and that shaped every choice in this project.
+
+## The data
+
+C-MAPSS is NASA's simulated run-to-failure data for turbofan engines. Each engine logs three operating settings and 21 sensors every cycle until it fails. The four datasets add difficulty in steps, from one flight condition and one fault mode up to six conditions and two faults.
+
+Several sensors never move in the simpler sets, so they were dropped by variance before modeling.
+
+## Approach
+
+<Steps>
+
+1. Clustered the operating settings into 6 regimes with k-means and standardized every sensor within its regime, so a reading is compared to the same flight condition.
+2. Smoothed each sensor per engine with a Savitzky-Golay filter and added rolling-window slopes, to pull the wear trend out of the noise.
+3. Capped the target with a piecewise-linear RUL at 125 cycles, since wear only shows up late in an engine's life.
+4. Split by engine unit, not by row, so one engine's failure history never shows up on both sides of the split.
+5. Trained XGBoost and an LSTM on 30-cycle windows and scored both on RMSE and NASA's asymmetric score, which punishes late predictions harder than early ones.
+
+</Steps>
+
+## Results
+
+<FigurePlaceholder what="Chart from the repo" description="Predicted vs. true RUL on FD001 test engines, built from the real results" />
+
+The capped LSTM landed between 11.5 and 15.0 RMSE across the four datasets. Capping the label also cut late predictions by 25% against the uncapped baseline, which matters more here than the headline error.
+
+<Placeholder note="Per-dataset results table from the nasa-cmapss-rul README" /> Per-dataset results table from the README.
+
+## What I'd do next
+
+<Placeholder note="Luis's take, in his words" /> Your take, in your words.

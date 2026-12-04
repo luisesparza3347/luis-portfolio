@@ -1,0 +1,66 @@
+---
+title: "California Housing Market"
+format: case
+kind: Project
+stack: "Python · Docker · Kubernetes · Power BI"
+summary: "OLS with HAC errors over 35 years of FRED data. Price growth is mostly momentum (R² 0.67), and a CronJob keeps the data and dashboard current."
+lenses: [analytics, data-engineering]
+order: 5
+home:
+  order: 5
+  date: "Nov 2025"
+  line: "Price growth turns out to be mostly its own momentum. A Kubernetes CronJob keeps the data and dashboard current."
+headline: "What actually moves California home prices"
+lede: "A statewide model on 35 years of FRED data, and a containerized pipeline that keeps the data and the dashboard current."
+facts:
+  - { label: "Type", value: "Solo project, reworked Sept 2026" }
+  - { label: "Stack", value: "Python, statsmodels, SQL, Docker, Kubernetes, Power BI" }
+  - { label: "Data", value: "5 FRED series, 1990 to 2024" }
+  - { label: "Code", value: "California-Housing-Market-Analysis on GitHub", href: "https://github.com/luisesparza3347/California-Housing-Market-Analysis" }
+stats:
+  - { value: "0.67", caption: "R² on quarterly price growth, with HAC standard errors" }
+  - { value: "140", caption: "quarters of California data, 1990 to 2024" }
+  - { value: "5", caption: "economic series refreshed on a schedule by a Kubernetes CronJob" }
+next: { slug: disney-dilution-forecasting, label: "Dilution Forecasting App" }
+---
+import Flow from '../../components/case/Flow.astro';
+import TableFigure from '../../components/case/TableFigure.astro';
+
+## The question
+
+Do mortgage rates, unemployment and inflation drive California home prices, or does something else explain most of it?
+
+## The data
+
+The model uses five FRED series at quarterly frequency, covering the California house price index, the 30-year mortgage rate, California unemployment, West region CPI and California building permits. I used West CPI because the LA series was discontinued in 2017.
+
+## The confound
+
+<TableFigure caption="The levels model looks great until you check the residuals. Adding last quarter’s growth makes unemployment’s effect disappear.">
+
+| Model | Unemployment effect | R² | Durbin-Watson |
+| --- | --- | --- | --- |
+| Levels | n/a | 0.903 | 0.08 |
+| Changes, no lag | −0.265 (p = 0.003) | n/a | n/a |
+| Changes + lagged growth | −0.004 (p = 0.306) | 0.673 | 2.01 |
+
+</TableFigure>
+
+The levels model hit an R² of 0.90, but a Durbin-Watson of 0.08 meant the residuals were badly autocorrelated, so the fit was mostly two trending series lining up. Modeling quarterly changes fixed that. Unemployment then looked significant, until I added last quarter’s price growth and its effect went to zero.
+
+## The finding
+
+California price growth is driven mostly by its own momentum. Lagged growth carries a coefficient of 0.82, and once it’s in the model, quarterly changes in mortgage rates, unemployment and inflation add nothing significant.
+
+## The pipeline
+
+<Flow
+  steps={[
+    { label: 'FRED API', text: 'Five series pulled by a Python loader' },
+    { label: 'CronJob', text: 'Runs the loader on a schedule in Kubernetes' },
+    { label: 'Volume', text: 'Data lands in persistent storage' },
+    { label: 'Dashboard', text: 'A Deployment serves it from the same volume' },
+  ]}
+/>
+
+The loader runs in a Docker container on a local Kubernetes cluster. A CronJob refreshes the data, and the dashboard reads from the same persistent volume, so it is never more than one run out of date.

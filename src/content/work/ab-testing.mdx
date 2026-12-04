@@ -1,0 +1,85 @@
+---
+title: "A/B Testing and Experiment Design"
+format: case
+kind: Project
+stack: "Python · SciPy · statsmodels · Jupyter"
+summary: "Pre-registered readout of the 64K-customer Hillstrom email test with SRM checks, Holm correction and BCa bootstrap intervals. +0.68pp conversion and about $49K incremental revenue per send, plus a marketplace interference simulation."
+lenses: [analytics]
+order: 1
+home:
+  order: 1
+  date: "Oct 2026"
+  line: "Pre-registered readout of a 64K-customer email experiment. +0.68pp conversion for the winning email, about $49K in incremental revenue per send."
+headline: "Reading an email experiment the way a team would ship it"
+lede: "A pre-registered readout of a public 64K-customer randomized email test, plus a simulation of how marketplace interference breaks user-level A/B tests."
+facts:
+  - { label: "Type", value: "Solo project, Oct 2026" }
+  - { label: "Stack", value: "Python, SciPy, statsmodels, Jupyter" }
+  - { label: "Data", value: "Hillstrom email experiment (public)" }
+  - { label: "Code", value: "ab-testing-experiments on GitHub", href: "https://github.com/luisesparza3347/ab-testing-experiments" }
+stats:
+  - { value: "+0.68pp", caption: "conversion lift for the winning email, Holm-corrected" }
+  - { value: "$49K", caption: "projected incremental revenue per send, interval $28K to $72K" }
+  - { value: "22", caption: "pre-registered segment cuts under Benjamini-Hochberg control" }
+next: { slug: california-housing, label: "California Housing Market" }
+---
+import Steps from '../../components/case/Steps.astro';
+import Bars from '../../components/case/Bars.astro';
+import TableFigure from '../../components/case/TableFigure.astro';
+import Note from '../../components/case/Note.astro';
+
+## The question
+
+Three arms of about 21K customers each got a men’s email, a women’s email, or nothing. The business question is simple. Which email should go out, to whom, and what is it worth?
+
+<Note>This is a public randomized experiment I analyzed, not a test I ran at a company.</Note>
+
+## Design before data
+
+I wrote the analysis plan and committed it before looking at any outcomes, so the results couldn’t shape the method.
+
+<Steps>
+
+1. Sized the minimum detectable effect at 0.5pp of conversion with 90% power.
+2. Checked for sample ratio mismatch (p = 0.90, no problem) and covariate balance on 12 covariates across all 3 arms.
+3. Locked the primary metric, the 22 segment cuts and the correction methods up front.
+
+</Steps>
+
+## The readout
+
+<Bars
+  caption="Conversion rate by arm."
+  rows={[
+    { label: 'Control', value: '0.57%', width: '46%' },
+    { label: 'Women’s email', value: '0.88%', width: '70%' },
+    { label: 'Men’s email', value: '1.25%', width: '100%' },
+  ]}
+/>
+
+The men’s email lifted conversion 0.68pp over control and spend by about $0.77 per customer. The women’s email lift was real but smaller than the effect the test was powered for, so spend broke the tie in favor of men’s.
+
+Spend is heavy-tailed, so its intervals come from a 50,000-resample BCa bootstrap instead of a normal approximation. CUPED on past 12-month spend removed only 0.04% to 0.10% of the variance, so it changed nothing, and I reported that instead of hiding it.
+
+## The decision
+
+A one-page memo recommending a full rollout of the men’s email, worth about $49K in incremental revenue per two-week send. The men’s email won in 10 of 11 segments, and the one it didn’t (Rural) was underpowered, so the memo calls it inconclusive instead of a loss.
+
+## Part 2, interference
+
+User-level randomization assumes one buyer’s treatment doesn’t affect another’s. In a marketplace it does, because buyers in the same region compete for the same limited supply, so discounted buyers take units control buyers would have bought. I simulated 50 regions of 38,426 buyers over a 14-day test, 10,000 runs per scenario, and compared three designs against the true effect of discounting everyone.
+
+<TableFigure caption="Effects in conversions per 10,000 buyer-days, with all regions equal. Coverage is the share of runs whose 95% interval contains the true effect.">
+
+| Supply | True effect | User-level bias | Cluster bias | Switchback bias | User-level coverage |
+| --- | --- | --- | --- | --- | --- |
+| Band 1 (tight) | 0.44 | 2.66 | 0.00 | 0.00 | 0.00% |
+| Band 3 | 2.39 | 2.11 | 0.00 | 0.00 | 0.00% |
+| Band 5 | 4.34 | 0.55 | 0.00 | 0.00 | 0.02% |
+| Loose | 4.90 | 0.00 | 0.00 | 0.00 | 96.99% |
+
+</TableFigure>
+
+When supply is limited, the user-level test overstates the effect and its interval almost never contains the truth. Cluster and switchback designs show no bias at any supply level.
+
+The fixes have a cost. When regions differ in base rate (a 23.41% spread, estimated from Hillstrom zip codes), cluster power drops to 0.3205 at the tightest supply, while switchback, where each region is its own control, stays at 1.00. Switchback is a best case here since the simulation has no carryover between days.

@@ -1,0 +1,56 @@
+---
+title: "Fraud Data Pipeline"
+format: case
+kind: Disney
+stack: "Python · SQL · APIs"
+summary: "Ingests third-party fraud data by API, validates it against internal tables and loads only new records with a datestamped audit trail. Replaced a 1-hour manual process."
+lenses: [data-engineering]
+order: 4
+headline: "Turning an hour of spreadsheet work into one button"
+lede: "A batch pipeline and small internal app at Disney Cruise Line that pulls third-party fraud data, matches it to insured reservations and sends only what’s new."
+facts:
+  - { label: "Type", value: "Internship, Disney Cruise Line, 2026" }
+  - { label: "Stack", value: "Python, SQL, API, Streamlit" }
+  - { label: "Users", value: "My manager" }
+  - { label: "Code", value: "Internal tool, not public" }
+stats:
+  - { value: "1 hr", caption: "manual process replaced on every run" }
+  - { value: "New only", caption: "records sent, checked against everything sent before" }
+  - { value: "Logged", caption: "every send datestamped in an audit trail" }
+next: { slug: 4m-color-nursery, label: "4M Color Nursery" }
+---
+import Steps from '../../components/case/Steps.astro';
+import Flow from '../../components/case/Flow.astro';
+import Note from '../../components/case/Note.astro';
+
+## The problem
+
+A vendor kept a spreadsheet of fraud cases. My manager downloaded it, joined it against guests who had bought insurance, filtered to the insured ones, compared the list against what he had sent last time, and emailed the new names. About an hour every run.
+
+## How it works
+
+<Flow
+  steps={[
+    { label: 'Ingest', text: 'Pulls the vendor’s fraud data by API, with a file upload fallback' },
+    { label: 'Validate', text: 'Matches records against insured reservations in SQL' },
+    { label: 'Diff', text: 'Compares against the log of everything already sent' },
+    { label: 'Confirm', text: 'Shows the new reservations and waits for a send confirmation' },
+    { label: 'Log', text: 'Writes datestamped entries to the audit trail' },
+  ]}
+/>
+
+## Design choices
+
+<Steps>
+
+1. Nothing is written to the log until the user confirms it was sent, so the log always reflects what actually went out.
+2. Only new records are loaded each run, so a re-run never resends old names.
+3. Manual add and remove, plus error handling and an upload fallback, so a failed API call doesn’t block a send.
+
+</Steps>
+
+## What I’d do next
+
+Confirm the shared key between the vendor data and the insurance table, and whether insurance status can be revoked, then handle that case in the diff.
+
+<Note>Internal details are generalized here. Numbers match what is public on my resume.</Note>

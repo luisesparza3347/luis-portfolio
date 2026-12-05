@@ -3,14 +3,18 @@ import { LENSES, type LensKey } from '../data/lenses';
 
 interface Props {
   lens: LensKey;
-  /** Full lens name ("Data Engineering") instead of the short chip label. Case page breadcrumbs use it. */
+  /**
+   * Breadcrumb chip on case and deck pages: the full lens name ("Data
+   * Engineering") instead of the short label, at the breadcrumb's 13px (those
+   * mockups give the chip no size of its own). List chips on Home and Work are 12px.
+   */
   full?: boolean;
 }
 
 const l = LENSES[Astro.props.lens];
 ---
 
-<span class="chip" style={`--fg: var(--c-${l.token}-ink); --bg: var(--c-${l.token}-tint)`}>{Astro.props.full ? l.name : l.chip}</span>
+<span class:list={['chip', { full: Astro.props.full }]} style={`--fg: var(--c-${l.token}-ink); --bg: var(--c-${l.token}-tint)`}>{Astro.props.full ? l.name : l.chip}</span>
 
 <style>
   .chip {
@@ -20,5 +24,8 @@ const l = LENSES[Astro.props.lens];
     border-radius: 3px;
     color: var(--fg);
     background: var(--bg);
+  }
+  .full {
+    font-size: inherit;
   }
 </style>

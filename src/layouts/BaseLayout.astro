@@ -4,11 +4,11 @@ import SiteHeader from '../components/SiteHeader.astro';
 import '../styles/global.css';
 
 interface Props {
-  /** Full document title, e.g. "Luis Esparza, Work" (mockup format). */
+  /** Full document title, e.g. "Luis Esparza, Projects" (mockup format). */
   title: string;
   description?: string;
   /** Nav item to underline. */
-  active?: 'work' | 'outside';
+  active?: 'projects' | 'outside';
   /** Lens color for body links on case study and deck pages. */
   accent?: 'analytics' | 'data' | 'strategy';
 }

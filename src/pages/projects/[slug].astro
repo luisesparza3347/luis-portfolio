@@ -1,6 +1,6 @@
 ---
 /**
- * Every piece of work gets a page at /work/<slug>. Case studies and decks have
+ * Every piece of work gets a page at /projects/<slug>. Case studies and decks have
  * different templates; this route only builds the paths and the "Next:" chain.
  */
 import { getCollection } from 'astro:content';
@@ -14,7 +14,7 @@ export async function getStaticPaths() {
   const work = sortWork(await getCollection('work'));
   return work.map((entry, i) => {
     const n = work[(i + 1) % work.length];
-    return { params: { slug: entry.id }, props: { entry, next: { href: `/work/${n.id}`, label: n.data.shortTitle ?? n.data.title } } };
+    return { params: { slug: entry.id }, props: { entry, next: { href: `/projects/${n.id}`, label: n.data.shortTitle ?? n.data.title } } };
   });
 }
 

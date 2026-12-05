@@ -76,7 +76,7 @@ button {
   padding: 0 var(--gutter);
 }
 
-/* Small uppercase section label used on every page ("Selected work", "Experience"). */
+/* Small uppercase section label used on every page ("Selected projects", "Experience"). */
 .label {
   margin: 0;
   font-family: var(--font-mono);

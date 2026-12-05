@@ -2,8 +2,8 @@
 import Placeholder from './Placeholder.astro';
 
 interface Props {
-  /** Section to underline in the nav. Only the Work index and Outside pages do this in the mockups. */
-  active?: 'work' | 'outside';
+  /** Section to underline in the nav. Only the Projects index and Outside pages do this in the mockups. */
+  active?: 'projects' | 'outside';
 }
 
 const { active } = Astro.props;
@@ -15,7 +15,7 @@ const RESUME_HREF = '/Luis_Esparza_Resume.pdf';
   <a class="name" href="/">Luis Esparza</a>
   <nav aria-label="Main">
     <a href="/#experience">Experience</a>
-    <a href="/work" aria-current={active === 'work' ? 'page' : undefined}>Work</a>
+    <a href="/projects" aria-current={active === 'projects' ? 'page' : undefined}>Projects</a>
     <a href="/outside" aria-current={active === 'outside' ? 'page' : undefined}>Outside work</a>
     <span class="resume">
       <a href={RESUME_HREF}>Resume (PDF)</a>

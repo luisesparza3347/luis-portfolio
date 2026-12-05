@@ -4,7 +4,7 @@ export type LensKey = (typeof LENS_KEYS)[number];
 
 interface Lens {
   key: LensKey;
-  /** Full name, used on Home and the Work filter. */
+  /** Full name, used on Home and the Projects filter. */
   name: string;
   /** Short name on chips. */
   chip: string;

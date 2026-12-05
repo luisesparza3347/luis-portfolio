@@ -25,9 +25,9 @@ const filters = [
 ];
 ---
 
-<BaseLayout title="Luis Esparza, Work" active="work">
+<BaseLayout title="Luis Esparza, Projects" active="projects">
   <section class="intro">
-    <h1>Work</h1>
+    <h1>Projects</h1>
     <p>
       Projects, internship work and case competitions. Most pieces cross more than one area, so they carry more than one
       tag.
@@ -52,7 +52,7 @@ const filters = [
   <div id="work-list">
     {
       items.map((w) => (
-        <a class="row" href={`/work/${w.id}`} data-lenses={w.data.lenses.join(' ')}>
+        <a class="row" href={`/projects/${w.id}`} data-lenses={w.data.lenses.join(' ')}>
           <span class="kind">{w.data.tag}</span>
           <span class="head">
             <span class="rt">{w.data.title}</span>
@@ -71,7 +71,7 @@ const filters = [
 
   <!--
     Lens filter. Inline and synchronous on purpose (fork 13): it runs as soon as the
-    list is parsed, so arriving at /work?lens=strategy never paints all rows first.
+    list is parsed, so arriving at /projects?lens=strategy never paints all rows first.
     Clicks sync ?lens= with replaceState (fork 12). Without JS every row shows.
   -->
   <script is:inline>

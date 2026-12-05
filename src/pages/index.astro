@@ -70,7 +70,7 @@ const lenses = LENS_ORDER.map((key) => LENSES[key]);
     {
       lenses.map((l) => (
         <div class="lens-row" style={`--c: var(--c-${l.token}); --soft: var(--c-${l.token}-soft)`}>
-          <a class="lens-name" href={`/work?lens=${l.key}`}>
+          <a class="lens-name" href={`/projects?lens=${l.key}`}>
             <span class="num">{l.num}</span>
             <span class="name">{l.name}</span>
           </a>
@@ -78,7 +78,7 @@ const lenses = LENS_ORDER.map((key) => LENSES[key]);
             <span class="blurb">{l.blurb}</span>
             <span class="lens-links">
               {l.homeLinks.map((it) => (
-                <a href={`/work/${it.slug}`}>{it.label}</a>
+                <a href={`/projects/${it.slug}`}>{it.label}</a>
               ))}
             </span>
           </div>
@@ -92,12 +92,12 @@ const lenses = LENS_ORDER.map((key) => LENSES[key]);
 
   <section class="block">
     <div class="block-head">
-      <p class="label">Selected work</p>
-      <a class="all-work" href="/work">All work <Arrow direction="right" /></a>
+      <p class="label">Selected projects</p>
+      <a class="all-work" href="/projects">All projects <Arrow direction="right" /></a>
     </div>
     {
       selected.map((w) => (
-        <a class="row" href={`/work/${w.id}`}>
+        <a class="row" href={`/projects/${w.id}`}>
           <span class="date">{w.home.date}</span>
           <span class="rt">{w.home.title ?? w.data.title}</span>
           <span class="line">{w.home.line}</span>
@@ -247,7 +247,7 @@ const lenses = LENS_ORDER.map((key) => LENSES[key]);
     display: flex;
   }
 
-  /* Selected work */
+  /* Selected projects */
   .block-head {
     display: flex;
     flex-wrap: wrap;

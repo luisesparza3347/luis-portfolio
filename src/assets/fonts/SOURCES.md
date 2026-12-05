@@ -52,4 +52,4 @@ would render in the fallback font. Arrows are drawn by
 outlines are copied from IBM Plex Sans Regular (`IBMPlexSans-Regular-Pi.woff2`
 in npm package `@ibm/plex-sans` 2.0.0, font version 3.006, same OFL license),
 so they match the text. `npm run check:arrows`, which runs before every build,
-fails if a typed arrow appears in `src/content` or `src/components`.
+fails if a typed arrow appears anywhere in `src/` outside Arrow.astro.

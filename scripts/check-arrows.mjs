@@ -1,17 +1,17 @@
-// Fails the build if a typed arrow (← ↑ → ↓) appears in src/content or
-// src/components outside Arrow.astro. The self-hosted Plex files are Latin-1
-// subsets with no arrow glyphs, so a typed arrow would render in the fallback
-// font. Use <Arrow direction="right|left|down" /> instead.
+// Fails the build if a typed arrow (U+2190 to U+2193) appears anywhere in
+// src/ outside Arrow.astro, so new folders are covered automatically. The
+// self-hosted Plex files are Latin-1 subsets with no arrow glyphs, so a typed
+// arrow would render in the fallback font. Use <Arrow direction="right|left|down" /> instead.
 // Also catches the HTML entity and escape spellings of the same characters.
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const DIRS = ['src/content', 'src/components'];
+const DIRS = ['src'];
 const ALLOWED = new Set([path.join('src', 'components', 'Arrow.astro')]);
 const TEXT = /\.(astro|md|mdx|ts|js|mjs|json|css|html|ya?ml)$/i;
-const ARROW = /[←-↓]|&(?:l|u|r|d)arr;|&#(?:8592|8593|8594|8595);|&#x0*219[0-3];|\\u219[0-3]|\\u\{219[0-3]\}/gi;
+const ARROW = /[\u2190-\u2193]|&(?:l|u|r|d)arr;|&#(?:8592|8593|8594|8595);|&#x0*219[0-3];|\\u219[0-3]|\\u\{219[0-3]\}/gi;
 
 function* walk(dir) {
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {

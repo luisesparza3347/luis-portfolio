@@ -5,6 +5,7 @@ import SiteFooter from '../components/SiteFooter.astro';
 import ContactLinks from '../components/ContactLinks.astro';
 import LensChip from '../components/LensChip.astro';
 import LensGlyph from '../components/LensGlyph.astro';
+import Arrow from '../components/Arrow.astro';
 import { LENSES, LENS_ORDER } from '../data/lenses';
 import { sortWork } from '../data/work';
 
@@ -74,7 +75,7 @@ const lenses = LENS_ORDER.map((key) => LENSES[key]);
   <section class="block">
     <div class="block-head">
       <p class="label">Selected work</p>
-      <a class="all-work" href="/work">All work →</a>
+      <a class="all-work" href="/work">All work <Arrow direction="right" /></a>
     </div>
     {
       selected.map((w) => (
@@ -130,7 +131,7 @@ const lenses = LENS_ORDER.map((key) => LENSES[key]);
       <span class="banner-label">Outside work</span>
       <span class="banner-title">Climbing, skating, hiking and travel.</span>
     </span>
-    <span class="banner-cta">Have a look →</span>
+    <span class="banner-cta">Have a look <Arrow direction="right" /></span>
   </a>
 
   <SiteFooter slot="footer" padTop={40} gap={32}>

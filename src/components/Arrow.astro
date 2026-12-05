@@ -1,0 +1,36 @@
+---
+/**
+ * An arrow drawn as inline SVG instead of a text glyph, so it needs no font
+ * file. The outlines are IBM Plex Sans Regular's own → ← ↓ (OFL, from IBM's
+ * release, see src/assets/fonts/SOURCES.md), so it looks like the text arrow.
+ *
+ * It inherits currentColor and sits on the text baseline where the glyph
+ * would: the viewBox spans font units -15 to 700 (the arrows' ink), the width
+ * is the glyph's 820-unit advance, and the bottom edge sits 15 units below the
+ * baseline. It is shorter than 1em, so it never makes a line taller.
+ * Decorative: hidden from screen readers, the link text carries the meaning.
+ */
+interface Props {
+  direction: 'right' | 'left' | 'down';
+}
+
+const { direction } = Astro.props;
+
+const PATHS = {
+  right: 'M558 142L509 190L596 276L646 318L645 321L548 315L55 315L55 383L548 383L645 377L646 380L596 422L509 508L558 556L765 349Z',
+  left: 'M262 556L311 508L224 422L174 380L175 377L272 383L765 383L765 315L272 315L175 321L174 318L224 276L311 190L262 142L55 349Z',
+  down: 'M203 195L251 244L337 157L379 107L382 108L376 205L376 698L444 698L444 205L438 108L441 107L483 157L569 244L617 195L410 -12Z',
+};
+---
+
+<svg class="arrow-svg" viewBox="0 -700 820 715" aria-hidden="true" focusable="false">
+  <path transform="scale(1 -1)" d={PATHS[direction]} fill="currentColor"></path>
+</svg>
+
+<style>
+  .arrow-svg {
+    width: 0.82em;
+    height: 0.715em;
+    vertical-align: -0.015em;
+  }
+</style>

@@ -1,4 +1,6 @@
 ---
+import Arrow from '../Arrow.astro';
+
 /**
  * Box-and-arrow flow. Data in, markup out: no data is computed. The only
  * derived values are layout:
@@ -49,8 +51,8 @@ const stackCss = `
         <>
           {i > 0 && (
             <span class="arrow" aria-hidden="true">
-              <span class="arrow-right">→</span>
-              <span class="arrow-down">↓</span>
+              <span class="arrow-right"><Arrow direction="right" /></span>
+              <span class="arrow-down"><Arrow direction="down" /></span>
             </span>
           )}
           <div class="box">
@@ -106,8 +108,9 @@ const stackCss = `
     color: var(--accent-ink);
   }
   /*
-   * Stacked mode (generated rule above) shows the down arrow: a real ↓ glyph,
-   * not a rotated →, which picks up colored ClearType fringes on Windows.
+   * Stacked mode (generated rule above) shows the down arrow, a separate
+   * <Arrow direction="down" /> rather than a rotated right arrow, which picks
+   * up colored ClearType fringes on Windows.
    */
   .arrow-down {
     display: none;

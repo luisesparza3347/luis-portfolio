@@ -3,6 +3,7 @@ import { getCollection, render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import SiteFooter from '../../components/SiteFooter.astro';
 import LensChip from '../../components/LensChip.astro';
+import Arrow from '../../components/Arrow.astro';
 import { LENSES } from '../../data/lenses';
 import { sortWork } from '../../data/work';
 
@@ -69,8 +70,8 @@ const accent = LENSES[data.lenses[0]].token;
   </div>
 
   <SiteFooter slot="footer">
-    <a href="/work">← All work</a>
-    {next && <a href={next.href}>Next: {next.label} →</a>}
+    <a href="/work"><Arrow direction="left" /> All work</a>
+    {next && <a href={next.href}>Next: {next.label} <Arrow direction="right" /></a>}
   </SiteFooter>
 </BaseLayout>
 

@@ -44,7 +44,12 @@ their `postinstall` runs IBM's telemetry script, which sends data to
 - SHA-256: `d6d25f001c39a9d8aaa372512498703b16f24bc452a44bddae20b577d8935025`
 - License text: `ofl/newsreader/OFL.txt` in the google/fonts GitHub repository.
 
-## Not included
+## Arrows
 
-The Latin-1 subsets have no arrow glyphs (U+2190 to U+2193), so arrows in
-text render in the fallback font. That is tracked as its own decision.
+The Latin-1 subsets have no arrow glyphs (U+2190 to U+2193), so a typed arrow
+would render in the fallback font. Arrows are drawn by
+`src/components/Arrow.astro` instead, as inline SVG. Its right, left and down
+outlines are copied from IBM Plex Sans Regular (`IBMPlexSans-Regular-Pi.woff2`
+in npm package `@ibm/plex-sans` 2.0.0, font version 3.006, same OFL license),
+so they match the text. `npm run check:arrows`, which runs before every build,
+fails if a typed arrow appears in `src/content` or `src/components`.

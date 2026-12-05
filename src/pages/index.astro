@@ -8,6 +8,7 @@ import LensGlyph from '../components/LensGlyph.astro';
 import Arrow from '../components/Arrow.astro';
 import { LENSES, LENS_ORDER } from '../data/lenses';
 import { sortWork } from '../data/work';
+import { EXPERIENCE } from '../data/experience';
 
 const selected = sortWork(
   (await getCollection('work')).flatMap((entry) => (entry.data.home ? [{ ...entry, home: entry.data.home }] : [])),
@@ -50,33 +51,17 @@ const lenses = LENS_ORDER.map((key) => LENSES[key]);
   <section id="experience" class="block">
     <p class="label exp-label">Experience</p>
     <div class="jobs">
-      <div class="job">
-        <span class="when">June 2026 to Present</span>
-        <span class="org">Disney Cruise Line</span>
-        <span class="role">Revenue Analytics and Insights Intern</span>
-        <span class="did">
-          Built a dilution forecasting app for 8 ships and a team of 30, automated a manual fraud reporting process,
-          and rebuilt a weekly batch load that recovered 500K+ guest records.
-        </span>
-      </div>
-      <div class="job">
-        <span class="when">Oct 2025 to Present</span>
-        <span class="org">180 Degrees Consulting</span>
-        <span class="role">Team Lead, UC Irvine</span>
-        <span class="did">
-          ROI and retention models across 5+ client projects, including a homepage redesign that helped lift a
-          nonprofit's annual donations 23%.
-        </span>
-      </div>
-      <div class="job">
-        <span class="when">May 2024 to Aug 2025</span>
-        <span class="org">4M Color Nursery</span>
-        <span class="role">Data Analyst Intern</span>
-        <span class="did">
-          A buy vs. grow framework from 7 years of sales that cut procurement costs 10%+, and a cohort analysis that
-          lifted sales from lapsed accounts 13%+.
-        </span>
-      </div>
+      {
+        EXPERIENCE.map((j) => (
+          <div class="job">
+            <span class="when">{j.when}</span>
+            <span class="org">{j.org}</span>
+            <span class="role">{j.role}</span>
+            {j.tools && <span class="tools">{j.tools.join(", ")}</span>}
+            <span class="did">{j.did}</span>
+          </div>
+        ))
+      }
     </div>
   </section>
 
@@ -338,6 +323,13 @@ const lenses = LENS_ORDER.map((key) => LENSES[key]);
   .did {
     font-size: 15px;
     color: var(--c-text-2);
+  }
+  /* Tools under the role, small mono like the resume job headers. */
+  .tools {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    line-height: 1.5;
+    color: var(--c-muted);
   }
   .did {
     line-height: 1.55;

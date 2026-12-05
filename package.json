@@ -7,8 +7,9 @@
   },
   "scripts": {
     "dev": "astro dev",
-    "build": "npm run check:arrows && astro build",
+    "build": "npm run check:arrows && npm run check:urls && astro build",
     "check:arrows": "node scripts/check-arrows.mjs",
+    "check:urls": "node scripts/check-urls.mjs",
     "preview": "astro preview",
     "astro": "astro"
   },

@@ -1,16 +1,15 @@
 ---
-import { getCollection, render } from 'astro:content';
-import BaseLayout from '../../layouts/BaseLayout.astro';
-import SiteFooter from '../../components/SiteFooter.astro';
-import LensChip from '../../components/LensChip.astro';
-import Arrow from '../../components/Arrow.astro';
-import { LENSES } from '../../data/lenses';
+/**
+ * Every case study gets a page at /work/<slug>. The markup lives in
+ * CasePage; this route only builds the paths and the "Next:" chain.
+ */
+import { getCollection } from 'astro:content';
+import CasePage from '../../components/page/CasePage.astro';
 import { sortWork } from '../../data/work';
 
 // Case studies only for now. Decks get their template in Phase 6.
 export async function getStaticPaths() {
   // The "Next:" chain follows the site order and wraps from the last case to the first.
-  // When decks get pages in Phase 6 they join the chain here.
   const cases = sortWork(await getCollection('work', (e) => e.data.format === 'case'));
   return cases.map((entry, i) => {
     const n = cases[(i + 1) % cases.length];
@@ -20,177 +19,6 @@ export async function getStaticPaths() {
 
 const { entry, next } = Astro.props;
 if (entry.data.format !== 'case') throw new Error(`${entry.id} is not a case study`);
-const data = entry.data;
-
-const { Content, headings } = await render(entry);
-const toc = headings.filter((h) => h.depth === 2);
-
-const accent = LENSES[data.lenses[0]].token;
 ---
 
-<BaseLayout title={`${data.title}, Luis Esparza`} description={data.lede} accent={accent}>
-  <section class="hero">
-    <p class="crumb">
-      <a href="/work">Work</a> /
-      {data.lenses.map((k) => <LensChip lens={k} full />)}
-    </p>
-    <h1>{data.headline}</h1>
-    <p class="lede">{data.lede}</p>
-  </section>
-
-  <section class="facts">
-    {
-      data.facts.map((f) => (
-        <div class="fact">
-          <span class="fact-label">{f.label}</span>
-          {f.href ? <a href={f.href}>{f.value}</a> : <span>{f.value}</span>}
-        </div>
-      ))
-    }
-  </section>
-
-  <section class="stats">
-    {
-      data.stats.map((s) => (
-        <div>
-          <div class="stat-value">{s.value}</div>
-          <p class="stat-caption">{s.caption}</p>
-        </div>
-      ))
-    }
-  </section>
-
-  <div class="layout">
-    <nav class="toc" aria-label="On this page">
-      {toc.map((h) => <a href={`#${h.slug}`}>{h.text}</a>)}
-    </nav>
-    <article class="body">
-      <Content />
-    </article>
-  </div>
-
-  <SiteFooter slot="footer">
-    <a href="/work"><Arrow direction="left" /> All work</a>
-    {next && <a href={next.href}>Next: {next.label} <Arrow direction="right" /></a>}
-  </SiteFooter>
-</BaseLayout>
-
-<style>
-  .hero {
-    padding: 64px 0 48px;
-  }
-  .crumb {
-    margin: 0 0 24px;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
-    align-items: center;
-    font-family: var(--font-mono);
-    font-size: 13px;
-    color: var(--c-muted);
-  }
-  h1 {
-    margin: 0;
-    max-width: 900px;
-    font-family: var(--font-serif);
-    font-weight: 400;
-    font-size: clamp(40px, 5.2vw, 64px);
-    line-height: 1.06;
-    letter-spacing: -0.015em;
-  }
-  .lede {
-    margin: 24px 0 0;
-    max-width: 700px;
-    font-size: 20px;
-    line-height: 1.6;
-    color: var(--c-text-2);
-  }
-
-  .facts {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr));
-    gap: 24px;
-    padding: 24px 0;
-    border-top: 1px solid var(--c-ink);
-    border-bottom: 1px solid var(--c-ink);
-  }
-  .fact {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    font-size: 16px;
-  }
-  .fact-label {
-    font-family: var(--font-mono);
-    font-size: 12px;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-    color: var(--c-muted);
-  }
-
-  /* Majority values from the five later mockups (fork 15). */
-  .stats {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
-    gap: 32px;
-    padding: 44px 40px;
-    margin: 40px 0 56px;
-    background: var(--accent-tint);
-  }
-  .stat-value {
-    font-family: var(--font-serif);
-    font-size: 52px;
-    line-height: 1;
-    color: var(--accent-ink);
-  }
-  .stat-caption {
-    margin: 12px 0 0;
-    font-size: 15px;
-    line-height: 1.5;
-    color: var(--c-text-2);
-  }
-
-  .layout {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 56px;
-    padding-bottom: 96px;
-  }
-  .toc {
-    flex: 1 1 180px;
-    max-width: 220px;
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-    font-size: 14px;
-    padding-top: 6px;
-  }
-  .toc a {
-    color: var(--c-muted);
-  }
-  .toc a:hover {
-    color: var(--c-ink);
-  }
-  .body {
-    flex: 999 1 560px;
-    min-width: 0;
-    max-width: 720px;
-  }
-  /* Each ## starts a section; the mockups space sections 56px apart. */
-  .body :global(h2) {
-    margin: 56px 0 16px;
-    font-family: var(--font-serif);
-    font-weight: 400;
-    font-size: 32px;
-    line-height: 1.2;
-  }
-  .body :global(h2:first-child) {
-    margin-top: 0;
-  }
-  .body :global(p) {
-    margin: 0 0 18px;
-    font-size: 18px;
-    line-height: 1.7;
-    color: var(--c-text);
-  }
-</style>
+<CasePage entry={entry} next={next} />

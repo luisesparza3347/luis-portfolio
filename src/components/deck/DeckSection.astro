@@ -1,0 +1,28 @@
+---
+/** One cell of the deck body grid: a heading and its paragraphs. Markup only. */
+interface Props {
+  title: string;
+}
+const { title } = Astro.props;
+---
+
+<section class="deck-section">
+  <h2>{title}</h2>
+  <slot />
+</section>
+
+<style>
+  h2 {
+    margin: 0 0 14px;
+    font-family: var(--font-serif);
+    font-weight: 400;
+    font-size: 30px;
+    line-height: 1.2;
+  }
+  .deck-section :global(p) {
+    margin: 0 0 16px;
+    font-size: 17px;
+    line-height: 1.7;
+    color: var(--c-text);
+  }
+</style>

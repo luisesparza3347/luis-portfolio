@@ -1,0 +1,13 @@
+---
+/** The smaller, muted "My part." paragraph that closes a deck section. Markup only. */
+---
+
+<p class="my-part"><slot /></p>
+
+<style>
+  /* Two classes so it outranks DeckSection's paragraph rule. */
+  p.my-part.my-part {
+    font-size: 15px;
+    color: var(--c-muted);
+  }
+</style>

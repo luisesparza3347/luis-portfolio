@@ -1,24 +1,24 @@
 ---
 /**
- * Every case study gets a page at /work/<slug>. The markup lives in
- * CasePage; this route only builds the paths and the "Next:" chain.
+ * Every piece of work gets a page at /work/<slug>. Case studies and decks have
+ * different templates; this route only builds the paths and the "Next:" chain.
  */
 import { getCollection } from 'astro:content';
 import CasePage from '../../components/page/CasePage.astro';
+import DeckPage from '../../components/page/DeckPage.astro';
 import { sortWork } from '../../data/work';
 
-// Case studies only for now. Decks get their template in Phase 6.
 export async function getStaticPaths() {
-  // The "Next:" chain follows the site order and wraps from the last case to the first.
-  const cases = sortWork(await getCollection('work', (e) => e.data.format === 'case'));
-  return cases.map((entry, i) => {
-    const n = cases[(i + 1) % cases.length];
+  // The "Next:" chain follows the site order (professional, project, competition)
+  // and wraps from the last piece back to the first.
+  const work = sortWork(await getCollection('work'));
+  return work.map((entry, i) => {
+    const n = work[(i + 1) % work.length];
     return { params: { slug: entry.id }, props: { entry, next: { href: `/work/${n.id}`, label: n.data.shortTitle ?? n.data.title } } };
   });
 }
 
 const { entry, next } = Astro.props;
-if (entry.data.format !== 'case') throw new Error(`${entry.id} is not a case study`);
 ---
 
-<CasePage entry={entry} next={next} />
+{entry.data.format === 'case' ? <CasePage entry={entry} next={next} /> : <DeckPage entry={entry} next={next} />}

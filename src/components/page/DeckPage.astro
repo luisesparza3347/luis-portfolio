@@ -1,0 +1,140 @@
+---
+/**
+ * Case competition deck page (Deck.html, DeckBain.html, DeckAnchor.html):
+ * hero with the placement, the slide viewer, and the MDX body of
+ * <DeckSection>s in a grid. [slug].astro picks this or CasePage by format.
+ */
+import { render, type CollectionEntry } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import SiteFooter from '../SiteFooter.astro';
+import LensChip from '../LensChip.astro';
+import Arrow from '../Arrow.astro';
+import SlideViewer from '../deck/SlideViewer.astro';
+import { LENSES } from '../../data/lenses';
+import { deckSlides } from '../../data/decks';
+
+type DeckEntry = CollectionEntry<'work'> & { data: { format: 'deck' } };
+
+interface Props {
+  entry: DeckEntry;
+  next: { href: string; label: string };
+}
+
+const { entry, next } = Astro.props;
+const data = entry.data;
+const { Content } = await render(entry);
+const slides = deckSlides(data.slides);
+const accent = LENSES[data.lenses[0]].token;
+---
+
+<BaseLayout title={`${data.title}, Luis Esparza`} description={data.lede} accent={accent}>
+  <section class="hero">
+    <div class="intro">
+      <p class="crumb">
+        <a href="/work">Work</a> /
+        {data.lenses.map((k) => <LensChip lens={k} full />)}
+      </p>
+      <h1>{data.headline}</h1>
+      <p class="lede">{data.lede}</p>
+    </div>
+    <div class="placement">
+      <span class="rank">{data.placement.rank}</span>
+      <span class="rank-note">{data.placement.note}</span>
+    </div>
+  </section>
+
+  <SlideViewer slides={slides} deckName={data.deckName} pdf={data.pdf} />
+
+  <div class="body">
+    <Content />
+  </div>
+
+  <SiteFooter slot="footer">
+    <a href="/work"><Arrow direction="left" /> All work</a>
+    <a href={next.href}>Next: {next.label} <Arrow direction="right" /></a>
+  </SiteFooter>
+</BaseLayout>
+
+<style>
+  .hero {
+    padding: 64px 0 40px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 40px;
+    justify-content: space-between;
+    align-items: flex-end;
+  }
+  .intro {
+    flex: 1 1 560px;
+    min-width: 0;
+  }
+  .crumb {
+    margin: 0 0 20px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    color: var(--c-muted);
+  }
+  h1 {
+    margin: 0;
+    font-family: var(--font-serif);
+    font-weight: 400;
+    font-size: clamp(40px, 5vw, 60px);
+    line-height: 1.06;
+    letter-spacing: -0.015em;
+  }
+  .lede {
+    margin: 18px 0 0;
+    max-width: 640px;
+    font-size: 19px;
+    line-height: 1.6;
+    color: var(--c-text-2);
+  }
+  .placement {
+    flex: 0 0 auto;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 4px;
+  }
+  .rank {
+    font-family: var(--font-serif);
+    font-size: 72px;
+    line-height: 1;
+    color: var(--accent);
+  }
+  .rank-note {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    color: var(--c-muted);
+  }
+  /*
+   * Fork 29: the placement wraps under the lede below about 850px (EY and
+   * Bain at 848, Anchor at 804). Once it wraps it aligns left with the title
+   * instead of keeping the desktop right alignment. 860 is the site's
+   * stacking breakpoint.
+   */
+  @media (max-width: 860px) {
+    .hero {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+    .intro {
+      flex: none;
+      width: 100%;
+    }
+    .placement {
+      align-items: flex-start;
+    }
+  }
+  /* Three sections side by side, stacking when a column would drop below 300px. */
+  .body {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+    gap: 48px;
+    padding: 64px 0 88px;
+  }
+</style>

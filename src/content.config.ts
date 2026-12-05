@@ -51,10 +51,26 @@ const caseStudy = z.object({
   stats: z.array(z.object({ value: z.string(), caption: z.string() })).min(1),
 });
 
-/** Strategy deck page. Deck-specific fields arrive in Phase 6. */
+/**
+ * Case competition deck page: hero with the placement, the slide viewer, and a
+ * short MDX body of <DeckSection>s. Strings are verbatim from the mockups.
+ */
 const deck = z.object({
   ...base,
   format: z.literal('deck'),
+  headline: z.string(),
+  lede: z.string(),
+  /** Big result beside the title ("1st") and the mono line under it ("of 40 teams · May 2026"). */
+  placement: z.object({ rank: z.string(), note: z.string() }),
+  /** Used in slide alt text: "<deckName> deck, slide 3 of 16". */
+  deckName: z.string(),
+  /**
+   * Folder in src/assets/decks/ holding slide-01.jpg, slide-02.jpg, ...
+   * File-name order is slide order (see src/data/decks.ts).
+   */
+  slides: z.string().regex(/^[a-z0-9-]+$/),
+  /** The full deck as a PDF in public/, linked as the full-text version of the slides. */
+  pdf: z.string().regex(/^\/decks\/[a-z0-9-]+\/[a-z0-9-]+\.pdf$/),
 });
 
 /**

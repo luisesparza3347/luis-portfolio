@@ -24,7 +24,9 @@ stats:
   - { value: "700+", caption: "engines and 21 sensor channels processed" }
 ---
 import Steps from '../../components/case/Steps.astro';
-import FigurePlaceholder from '../../components/case/FigurePlaceholder.astro';
+import Figure from '../../components/case/Figure.astro';
+import TableFigure from '../../components/case/TableFigure.astro';
+import predVsTrue from '../../assets/nasa/fd001_pred_vs_true.png';
 import Placeholder from '../../components/Placeholder.astro';
 
 ## The problem
@@ -51,11 +53,28 @@ Several sensors never move in the simpler sets, so they were dropped by variance
 
 ## Results
 
-<FigurePlaceholder what="Chart from the repo" description="Predicted vs. true RUL on FD001 test engines, built from the real results" />
+<Figure
+  src={predVsTrue}
+  alt="Scatter of predicted and true remaining useful life for the 100 FD001 test engines, sorted by true RUL. Predictions track the true values closely at low RUL, spread out in the middle, and level off near 120 cycles where the label is capped."
+  caption="Predicted vs. true RUL for every FD001 test engine at its last recorded cycle, sorted by true RUL. LSTM model."
+/>
 
 The capped LSTM landed between 11.5 and 15.0 RMSE across the four datasets. Capping the label also cut late predictions by 25% against the uncapped baseline, which matters more here than the headline error.
 
-<Placeholder note="Per-dataset results table from the nasa-cmapss-rul README" /> Per-dataset results table from the README.
+<TableFigure caption="Capped scores compare against true RUL capped at 125 cycles, like the training labels. Raw scores use NASA's uncapped labels. FD001 LSTM is the mean and standard deviation across 5 seeds, and every other value is one run at seed 42.">
+
+| Dataset | Model | Capped-label RMSE | Raw-label RMSE | NASA score (capped) |
+| --- | --- | --- | --- | --- |
+| FD001 | XGBoost | 17.44 | 18.57 | 538.82 |
+| FD001 | LSTM | 15.03 ± 0.86 | 15.72 | 470.83 |
+| FD002 | XGBoost | 15.51 | 27.71 | 1,063.36 |
+| FD002 | LSTM | 13.92 | 26.26 | 956.58 |
+| FD003 | XGBoost | 15.17 | 16.86 | 433.90 |
+| FD003 | LSTM | 11.53 | 13.49 | 271.12 |
+| FD004 | XGBoost | 16.56 | 28.24 | 1,439.73 |
+| FD004 | LSTM | 14.02 | 27.37 | 1,092.38 |
+
+</TableFigure>
 
 ## What I'd do next
 

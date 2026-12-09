@@ -1,0 +1,60 @@
+---
+/**
+ * Not found (fork 47). No mockup; the copy was approved as proposed. The intro
+ * uses the Projects page's type, and the footer is the muted Projects footer.
+ */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import ContactLinks from '../components/ContactLinks.astro';
+import Arrow from '../components/Arrow.astro';
+---
+
+<BaseLayout title="Luis Esparza, Page not found" description="That page doesn't exist or has moved." noindex>
+  <section class="intro">
+    <h1>Page not found</h1>
+    <p>That page doesn't exist or has moved.</p>
+    <ul class="links">
+      <li><a href="/">Back to the home page <Arrow direction="right" /></a></li>
+      <li><a href="/projects">See all projects <Arrow direction="right" /></a></li>
+    </ul>
+  </section>
+
+  <SiteFooter slot="footer" padTop={48} muted>
+    <span></span>
+    <ContactLinks layout="inline" email="label" />
+  </SiteFooter>
+</BaseLayout>
+
+<style>
+  .intro {
+    padding: 72px 0 96px;
+  }
+  h1 {
+    margin: 0;
+    font-family: var(--font-serif);
+    font-weight: 400;
+    font-size: clamp(40px, 5vw, 60px);
+    letter-spacing: -0.015em;
+  }
+  p {
+    margin: 16px 0 0;
+    max-width: 640px;
+    font-size: 18px;
+    line-height: 1.6;
+    color: var(--c-text-2);
+  }
+  .links {
+    list-style: none;
+    margin: 32px 0 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    font-size: 16px;
+  }
+  /* Green like the other "go somewhere" links (Home's All projects, Outside's Back to projects). */
+  .links a,
+  .links a:hover {
+    color: var(--c-analytics);
+  }
+</style>

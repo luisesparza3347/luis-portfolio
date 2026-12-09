@@ -169,6 +169,8 @@ const first = data[0];
     --v-line: #4a4d55;
     --v-text: #b5b8c0;
     --v-accent: #e8b998;
+    /* The lens color is too dark to see as a focus ring on this band. */
+    --focus: var(--v-accent);
     background: var(--v-bg);
     padding: 28px;
     display: flex;
@@ -231,7 +233,10 @@ const first = data[0];
     display: flex;
     gap: 8px;
     overflow-x: auto;
-    padding-bottom: 6px;
+    /* 5px of room on every side so the focus ring (3px offset + 2px) isn't
+       clipped by the scroller; the negative margin keeps the layout unchanged. */
+    padding: 5px 5px 11px;
+    margin: -5px;
     scrollbar-width: thin;
     scrollbar-color: var(--v-line) transparent;
   }
@@ -249,6 +254,9 @@ const first = data[0];
     background: var(--v-frame);
     border: 2px solid transparent;
     opacity: 0.6;
+  }
+  .thumb:focus-visible {
+    opacity: 1;
   }
   .thumb[aria-current='true'] {
     border-color: var(--v-accent);

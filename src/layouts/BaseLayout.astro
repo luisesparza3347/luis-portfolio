@@ -36,9 +36,10 @@ const {
     <Font cssVariable="--font-mono" />
   </head>
   <body data-accent={accent}>
+    <a class="skip" href="#main">Skip to content</a>
     <div class="container">
       <SiteHeader active={active} />
-      <main>
+      <main id="main" tabindex="-1">
         <slot />
       </main>
       <slot name="footer" />

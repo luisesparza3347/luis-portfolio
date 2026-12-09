@@ -69,6 +69,39 @@ button {
   cursor: pointer;
 }
 
+/*
+ * Keyboard focus (fork 41). The mockups show none, so this follows the page's
+ * link color: ink on neutral pages, the lens color on case and deck pages.
+ * Dark surfaces set --focus to a light tone. Mouse clicks show nothing.
+ */
+:focus-visible {
+  outline: 2px solid var(--focus, var(--link));
+  outline-offset: 3px;
+}
+
+/* "Skip to content", hidden until it takes keyboard focus. */
+.skip {
+  position: absolute;
+  left: var(--gutter);
+  top: -100px;
+  z-index: 100;
+  padding: 10px 14px;
+  background: var(--c-ink);
+  color: var(--c-bg);
+  font-size: 15px;
+  --focus: var(--c-ink);
+}
+.skip:focus {
+  top: 12px;
+}
+.skip:hover {
+  color: var(--c-bg);
+}
+/* The skip target takes focus programmatically; it shouldn't draw a ring around the whole page. */
+main:focus {
+  outline: none;
+}
+
 /* Content-box on purpose: the mockups give 1120px of content plus 40px padding a side. */
 .container {
   max-width: var(--content-max);

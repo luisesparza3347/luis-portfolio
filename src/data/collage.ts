@@ -24,6 +24,8 @@ import board from '../assets/life/board.jpg';
 
 /**
  * The /outside collage, verbatim from Life.html's `all` array, in its order.
+ * Crops follow the mockup except two Luis re-centered (fork 52): the gym photo
+ * (35% to 70%, face in view) and the suit video (center to 70%, board in view).
  * Photos are imported so Astro can resize them and a missing file fails the
  * build (fork 35). Videos are not processed by Astro, so the MP4s stay in
  * public/video/ and only their posters are imported.
@@ -57,8 +59,8 @@ export interface Tile {
 }
 
 export const TILES: Tile[] = [
-  { category: 'Climbing', w: 3, h: 3, image: gym, pos: 'center 35%', alt: 'Hanging upside down on a climbing wall' },
-  { category: 'Skating', w: 2, h: 3, image: skateSuitPoster, video: '/video/skate-suit.mp4', pos: 'center', alt: 'Skating in a suit' },
+  { category: 'Climbing', w: 3, h: 3, image: gym, pos: 'center 70%', alt: 'Hanging upside down on a climbing wall' },
+  { category: 'Skating', w: 2, h: 3, image: skateSuitPoster, video: '/video/skate-suit.mp4', pos: 'center 70%', alt: 'Skating in a suit' },
   { category: 'Hiking', w: 1, h: 3, image: canyon, pos: 'center 55%', alt: 'Standing in a sandstone canyon' },
   { category: 'Hiking', w: 3, h: 2, image: sunset, pos: 'center 62%', alt: 'Friends pointing at a desert sunset' },
   { category: 'Hiking', place: 'Mt. Baldy, 10,064 ft', w: 2, h: 2, image: baldy, pos: 'center 40%', alt: 'Summit of Mt. Baldy' },

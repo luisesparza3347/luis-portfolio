@@ -1,14 +1,15 @@
 ---
-import Placeholder from './Placeholder.astro';
-
+/*
+ * The mockups end the nav with "Resume (PDF)". It's left out for now because
+ * the resume changes often (Luis's call); add the link back with the PDF in
+ * public/ when there's a version to publish.
+ */
 interface Props {
   /** Section to underline in the nav. Only the Projects index and Outside pages do this in the mockups. */
   active?: 'projects' | 'outside';
 }
 
 const { active } = Astro.props;
-
-const RESUME_HREF = '/Luis_Esparza_Resume.pdf';
 ---
 
 <header class="site-header">
@@ -17,10 +18,6 @@ const RESUME_HREF = '/Luis_Esparza_Resume.pdf';
     <a href="/#experience">Experience</a>
     <a href="/projects" aria-current={active === 'projects' ? 'page' : undefined}>Projects</a>
     <a href="/outside" aria-current={active === 'outside' ? 'page' : undefined}>Outside work</a>
-    <span class="resume">
-      <a href={RESUME_HREF}>Resume (PDF)</a>
-      <Placeholder note="Resume PDF not supplied yet. Add public/Luis_Esparza_Resume.pdf" />
-    </span>
   </nav>
 </header>
 
@@ -62,17 +59,6 @@ const RESUME_HREF = '/Luis_Esparza_Resume.pdf';
   [aria-current='page'] {
     text-decoration: underline;
     text-underline-offset: 6px;
-  }
-
-  .resume {
-    display: inline-flex;
-    align-items: baseline;
-    gap: 8px;
-  }
-  .resume a,
-  .resume a:hover {
-    color: var(--c-analytics);
-    font-weight: 500;
   }
 
   @media (max-width: 640px) {

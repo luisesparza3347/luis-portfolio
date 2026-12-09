@@ -20,21 +20,26 @@ const boxH = (h: number) => h * 100 + (h - 1) * 18 - 14;
 
 /*
  * Phones (fork 38): 2 columns at 640px and below. Tiles 3 or 4 wide span both
- * columns, the rest take one. Sized for the widest phone layout (a 640px
- * viewport: 600px of content, 12px section padding, one 18px gap).
+ * columns, the rest take one; a single category shows 1x3. The columns scale
+ * with the viewport (20px gutters, 12px section padding, one 18px gap), so a
+ * one-column photo is 50vw - 49px wide and a two-column one 100vw - 66px. Row
+ * heights are fixed, so a portrait photo can need more width than its box to
+ * cover it: max() takes the larger. A browser without max() in sizes drops
+ * that entry and uses the desktop size, which only over-fetches.
  */
-const PHONE_COL = (600 - 12 - 18) / 2;
 const phoneSpan = (w: number) => (w >= 3 ? 2 : 1);
-const phoneW = (span: number) => span * PHONE_COL + (span - 1) * 18 - 14;
+const PHONE_WIDTH = { 1: 'calc(50vw - 49px)', 2: 'calc(100vw - 66px)' } as const;
+/* Candidate widths for every srcset, capped at the original. */
+const LADDER = [256, 384, 512, 640, 768, 1024];
 
 const tiles = await Promise.all(
   TILES.map(async (t, i) => {
     const aspect = t.image.width / t.image.height;
     const need = (w: number, h: number) => Math.max(boxW(w), boxH(h) * aspect);
     const n = Math.ceil(Math.max(need(t.w, t.h), need(2, 3)));
-    const pn = Math.ceil(Math.max(phoneW(phoneSpan(t.w)), boxH(t.h) * aspect, phoneW(1), boxH(3) * aspect));
-    const sizes = `(max-width: 640px) ${pn}px, ${n}px`;
-    const widths = [...new Set([n, Math.round(n * 1.5), n * 2].map((x) => Math.min(x, t.image.width)))];
+    const coverH = Math.ceil(Math.max(boxH(t.h), boxH(3)) * aspect);
+    const sizes = `(max-width: 640px) max(${coverH}px, ${PHONE_WIDTH[phoneSpan(t.w)]}), ${n}px`;
+    const widths = [...LADDER.filter((x) => x < t.image.width), t.image.width];
     const colors = CATEGORY_COLORS[t.category];
     const base = {
       key: t.category.toLowerCase(),
@@ -49,17 +54,29 @@ const tiles = await Promise.all(
       r: TILT[i % TILT.length],
       y: NUDGE[i % NUDGE.length],
       tape: i % 3 === 0,
-      // The first two rows are in view on arrival; everything after loads lazily.
-      eager: i < 4,
+      // The first tile is the LCP image: fetched first, at high priority. The rest
+      // load lazily, so the ones already on screen don't compete with it.
+      first: i === 0,
     };
     if (t.video) {
-      const poster = await getImage({ src: t.image, width: Math.min(n * 2, t.image.width), format: 'webp' });
-      return { ...base, video: t.video, poster: poster.src };
+      // 1.5x the tile: a poster is a single URL (no srcset) and is replaced by video within seconds.
+      const poster = await getImage({ src: t.image, width: Math.min(Math.round(n * 1.5), t.image.width), format: 'webp' });
+      return { ...base, video: t.video, poster: poster.src, full: poster.src };
     }
     const img = await getImage({ src: t.image, widths, sizes, format: 'webp' });
-    return { ...base, src: img.src, srcset: img.srcSet.attribute, sizes, width: t.image.width, height: t.image.height };
+    // The lightbox shows the original resolution, fetched only when opened.
+    const full = await getImage({ src: t.image, width: t.image.width, format: 'webp' });
+    return { ...base, src: img.src, srcset: img.srcSet.attribute, sizes, width: t.image.width, height: t.image.height, full: full.src };
   }),
 );
+
+const viewerItems = tiles.map((t) => ({
+  video: t.video ?? null,
+  src: t.full,
+  alt: t.alt,
+  label: t.label,
+  solid: t.solid,
+}));
 
 const filters = [
   { key: 'all', label: 'All', color: 'var(--c-ink)' },
@@ -86,7 +103,7 @@ const filters = [
 
   <section class="collage" id="collage">
     {
-      tiles.map((t) => (
+      tiles.map((t, i) => (
         <figure
           class="tile"
           data-cat={t.key}
@@ -94,7 +111,7 @@ const filters = [
         >
           <div class="frame">
             {t.video ? (
-              <video src={t.video} poster={t.poster} autoplay muted loop playsinline aria-label={t.alt} />
+              <video src={t.video} poster={t.poster} muted loop playsinline preload="none" aria-label={t.alt} />
             ) : (
               <img
                 src={t.src}
@@ -103,7 +120,8 @@ const filters = [
                 alt={t.alt}
                 width={t.width}
                 height={t.height}
-                loading={t.eager ? 'eager' : 'lazy'}
+                loading={t.first ? 'eager' : 'lazy'}
+                fetchpriority={t.first ? 'high' : undefined}
                 decoding="async"
               />
             )}
@@ -111,6 +129,7 @@ const filters = [
               <span class="chip">{t.label}</span>
             </figcaption>
           </div>
+          <button type="button" class="open" data-open={i} aria-label={`View larger, ${t.alt}`} />
           <span class="tape" aria-hidden="true" hidden={!t.tape} />
         </figure>
       ))
@@ -154,6 +173,142 @@ const filters = [
 
     apply(new URLSearchParams(location.search).get('cat') ?? 'all', false);
     buttons.forEach((b) => b.addEventListener('click', () => apply(b.dataset.cat, true)));
+  </script>
+
+  <dialog class="lightbox" id="lightbox" aria-label="Photo viewer">
+    <div class="lb-top">
+      <span class="lb-count" data-count aria-live="polite"></span>
+      <button type="button" class="lb-btn" data-close aria-label="Close">
+        <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 3.5 9 9m0-9-9 9" fill="none" stroke="currentColor" stroke-width="1.6"></path></svg>
+      </button>
+    </div>
+    <div class="lb-stage" data-stage></div>
+    <div class="lb-bottom">
+      <button type="button" class="lb-btn" data-step="-1" aria-label="Previous">
+        <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5" fill="none" stroke="currentColor" stroke-width="1.6"></path></svg>
+      </button>
+      <span class="lb-chip" data-chip></span>
+      <button type="button" class="lb-btn" data-step="1" aria-label="Next">
+        <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3 5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.6"></path></svg>
+      </button>
+    </div>
+    <script is:inline type="application/json" data-items set:html={JSON.stringify(viewerItems)} />
+  </dialog>
+
+  <script>
+    /*
+     * Videos (fork 51). The MP4s start downloading only after the page has
+     * loaded and only while their tile is on screen, and pause when it leaves,
+     * so they never compete with the first photos. Reduced motion (fork 42):
+     * they never autoplay; the poster stays and a click opens the viewer.
+     */
+    const collage = document.getElementById('collage')!;
+    const dialog = document.getElementById('lightbox') as HTMLDialogElement;
+    const videos = Array.from(collage.querySelectorAll('video'));
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const inView = new Set<HTMLVideoElement>();
+
+    const resume = () => {
+      if (reduced || dialog.open) return;
+      videos.forEach((v) => (inView.has(v) ? v.play().catch(() => {}) : v.pause()));
+    };
+    const watch = () => {
+      const io = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((e) => {
+            const v = e.target as HTMLVideoElement;
+            if (e.isIntersecting) inView.add(v);
+            else inView.delete(v);
+          });
+          resume();
+        },
+        { rootMargin: '200px 0px' },
+      );
+      videos.forEach((v) => io.observe(v));
+    };
+    if (!reduced) {
+      if (document.readyState === 'complete') watch();
+      else addEventListener('load', watch, { once: true });
+    }
+
+    /*
+     * Lightbox (forks 48 to 50). A modal <dialog>: focus stays inside, Esc
+     * closes, and focus returns to the tile on close. Prev/next, the arrow keys
+     * and swipe step through the tiles currently showing, wrapping at the ends.
+     * A video keeps playing, muted and looping, with native controls.
+     */
+    type Item = { video: string | null; src: string; alt: string; label: string; solid: string };
+    const items: Item[] = JSON.parse(dialog.querySelector('[data-items]')!.textContent!);
+    const openers = Array.from(collage.querySelectorAll<HTMLButtonElement>('button[data-open]'));
+    const stage = dialog.querySelector<HTMLElement>('[data-stage]')!;
+    const count = dialog.querySelector<HTMLElement>('[data-count]')!;
+    const chip = dialog.querySelector<HTMLElement>('[data-chip]')!;
+    let list: number[] = [];
+    let pos = 0;
+
+    const render = () => {
+      const item = items[list[pos]];
+      let el: HTMLImageElement | HTMLVideoElement;
+      if (item.video) {
+        const v = document.createElement('video');
+        Object.assign(v, { src: item.video, poster: item.src, muted: true, loop: true, playsInline: true, controls: true, autoplay: true });
+        v.setAttribute('aria-label', item.alt);
+        el = v;
+      } else {
+        const img = document.createElement('img');
+        Object.assign(img, { src: item.src, alt: item.alt, decoding: 'async' });
+        el = img;
+      }
+      stage.replaceChildren(el);
+      count.textContent = `${pos + 1} / ${list.length}`;
+      chip.textContent = item.label;
+      chip.style.background = item.solid;
+      // Warm the cache for the neighbours so stepping feels instant.
+      [1, -1].forEach((d) => {
+        const n = items[list[(pos + d + list.length) % list.length]];
+        if (!n.video) new Image().src = n.src;
+      });
+    };
+    const step = (d: number) => {
+      pos = (pos + d + list.length) % list.length;
+      render();
+    };
+    const open = (index: number) => {
+      list = openers.filter((b) => !b.closest<HTMLElement>('.tile')!.hidden).map((b) => Number(b.dataset.open));
+      pos = Math.max(0, list.indexOf(index));
+      videos.forEach((v) => v.pause());
+      dialog.showModal();
+      render();
+    };
+
+    openers.forEach((b) => b.addEventListener('click', () => open(Number(b.dataset.open))));
+    dialog.querySelector('[data-close]')!.addEventListener('click', () => dialog.close());
+    dialog.querySelectorAll<HTMLButtonElement>('[data-step]').forEach((b) => b.addEventListener('click', () => step(Number(b.dataset.step))));
+    dialog.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowLeft') step(-1);
+      else if (e.key === 'ArrowRight') step(1);
+      else return;
+      e.preventDefault();
+    });
+    // A click on the dark area around the photo closes it.
+    dialog.addEventListener('click', (e) => {
+      if (e.target === dialog || e.target === stage) dialog.close();
+    });
+    dialog.addEventListener('close', () => {
+      stage.replaceChildren();
+      openers[list[pos]]?.focus();
+      resume();
+    });
+
+    let x0 = 0, y0 = 0, tracking = false;
+    stage.addEventListener('touchstart', (e) => { tracking = e.touches.length === 1; x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
+    stage.addEventListener('touchend', (e) => {
+      if (!tracking) return;
+      tracking = false;
+      const dx = e.changedTouches[0].clientX - x0;
+      const dy = e.changedTouches[0].clientY - y0;
+      if (Math.abs(dx) >= 40 && Math.abs(dx) > Math.abs(dy) * 1.5) step(dx < 0 ? 1 : -1);
+    }, { passive: true });
   </script>
 
   <section class="trip">
@@ -307,6 +462,108 @@ const filters = [
   }
   .tape[hidden] {
     display: none;
+  }
+  /* The whole tile opens the viewer (fork 48). Keyboard focus lifts it like hover. */
+  .open {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: zoom-in;
+  }
+  .tile:has(.open:focus-visible) {
+    transform: rotate(0deg) scale(1.03);
+    z-index: 5;
+    box-shadow: 0 14px 30px rgba(22, 24, 29, 0.22);
+  }
+
+  /* Lightbox: full-viewport ink layer, the same as the slide viewer band. */
+  .lightbox {
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: var(--c-ink);
+    color: var(--c-bg);
+    --focus: var(--c-bg);
+  }
+  .lightbox[open] {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+  }
+  .lightbox::backdrop {
+    background: transparent;
+  }
+  .lb-top,
+  .lb-bottom {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 16px var(--gutter);
+  }
+  .lb-top {
+    justify-content: space-between;
+  }
+  .lb-bottom {
+    justify-content: center;
+    padding-bottom: 24px;
+  }
+  .lb-count {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: #b5b8c0;
+  }
+  .lb-btn {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 1px solid #4a4d55;
+    background: transparent;
+    color: var(--c-bg);
+  }
+  .lb-btn:hover {
+    border-color: var(--c-bg);
+  }
+  .lb-stage {
+    min-height: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 var(--gutter);
+    touch-action: pan-y;
+  }
+  .lb-stage :global(img),
+  .lb-stage :global(video) {
+    display: block;
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+  }
+  .lb-chip {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    padding: 4px 8px;
+    border-radius: 3px;
+    color: var(--c-bg);
+    text-align: center;
+  }
+
+  /* Reduced motion (fork 42): no tilt-and-zoom on hover or focus, no transitions. */
+  @media (prefers-reduced-motion: reduce) {
+    .tile {
+      transition: none;
+    }
+    .tile:hover,
+    .tile:has(.open:focus-visible) {
+      transform: rotate(var(--r)) translateY(var(--y));
+    }
   }
 
   /* Road trip */

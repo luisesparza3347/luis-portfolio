@@ -1,0 +1,386 @@
+---
+import { getImage } from 'astro:assets';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import ContactLinks from '../components/ContactLinks.astro';
+import Arrow from '../components/Arrow.astro';
+import { CATEGORIES, CATEGORY_COLORS, TILES, TILT, NUDGE, type Category } from '../data/collage';
+
+/*
+ * Image sizing (fork 35). The grid is 6 columns across 1108px (1120 minus the
+ * section's 6px side padding) with 18px gaps and 100px rows, and the photo
+ * sits 7px inside the white border. A cover-fit photo needs the larger of the
+ * box width and the box height times its aspect ratio. A tile is 2x3 when a
+ * single category is showing, so each photo is sized for the bigger of its
+ * two boxes, then offered at 1x, 1.5x and 2x (capped at the original).
+ */
+const COL = (1108 - 5 * 18) / 6;
+const boxW = (w: number) => w * COL + (w - 1) * 18 - 14;
+const boxH = (h: number) => h * 100 + (h - 1) * 18 - 14;
+
+/*
+ * Phones (fork 38): 2 columns at 640px and below. Tiles 3 or 4 wide span both
+ * columns, the rest take one. Sized for the widest phone layout (a 640px
+ * viewport: 600px of content, 12px section padding, one 18px gap).
+ */
+const PHONE_COL = (600 - 12 - 18) / 2;
+const phoneSpan = (w: number) => (w >= 3 ? 2 : 1);
+const phoneW = (span: number) => span * PHONE_COL + (span - 1) * 18 - 14;
+
+const tiles = await Promise.all(
+  TILES.map(async (t, i) => {
+    const aspect = t.image.width / t.image.height;
+    const need = (w: number, h: number) => Math.max(boxW(w), boxH(h) * aspect);
+    const n = Math.ceil(Math.max(need(t.w, t.h), need(2, 3)));
+    const pn = Math.ceil(Math.max(phoneW(phoneSpan(t.w)), boxH(t.h) * aspect, phoneW(1), boxH(3) * aspect));
+    const sizes = `(max-width: 640px) ${pn}px, ${n}px`;
+    const widths = [...new Set([n, Math.round(n * 1.5), n * 2].map((x) => Math.min(x, t.image.width)))];
+    const colors = CATEGORY_COLORS[t.category];
+    const base = {
+      key: t.category.toLowerCase(),
+      label: t.place ? `${t.category} · ${t.place}` : t.category,
+      alt: t.alt,
+      w: t.w,
+      h: t.h,
+      pw: phoneSpan(t.w),
+      pos: t.pos,
+      solid: colors.solid,
+      bg: colors.bg,
+      r: TILT[i % TILT.length],
+      y: NUDGE[i % NUDGE.length],
+      tape: i % 3 === 0,
+      // The first two rows are in view on arrival; everything after loads lazily.
+      eager: i < 4,
+    };
+    if (t.video) {
+      const poster = await getImage({ src: t.image, width: Math.min(n * 2, t.image.width), format: 'webp' });
+      return { ...base, video: t.video, poster: poster.src };
+    }
+    const img = await getImage({ src: t.image, widths, sizes, format: 'webp' });
+    return { ...base, src: img.src, srcset: img.srcSet.attribute, sizes, width: t.image.width, height: t.image.height };
+  }),
+);
+
+const filters = [
+  { key: 'all', label: 'All', color: 'var(--c-ink)' },
+  ...CATEGORIES.map((c: Category) => ({ key: c.toLowerCase(), label: c, color: CATEGORY_COLORS[c].solid })),
+];
+---
+
+<BaseLayout title="Luis Esparza, Outside work" active="outside">
+  <section class="intro">
+    <div class="intro-text">
+      <h1>Outside work</h1>
+      <p>Away from work I climb, skate, hike and travel. A few moments from all of it.</p>
+    </div>
+    <div class="filters" id="collage-filters" role="group" aria-label="Filter photos">
+      {
+        filters.map((f) => (
+          <button type="button" data-cat={f.key} aria-pressed={f.key === 'all' ? 'true' : 'false'} style={`--col: ${f.color}`}>
+            {f.label}
+          </button>
+        ))
+      }
+    </div>
+  </section>
+
+  <section class="collage" id="collage">
+    {
+      tiles.map((t) => (
+        <figure
+          class="tile"
+          data-cat={t.key}
+          style={`--w: ${t.w}; --h: ${t.h}; --pw: ${t.pw}; --r: ${t.r}deg; --y: ${t.y}px; --bg: ${t.bg}; --solid: ${t.solid}; --pos: ${t.pos}`}
+        >
+          <div class="frame">
+            {t.video ? (
+              <video src={t.video} poster={t.poster} autoplay muted loop playsinline aria-label={t.alt} />
+            ) : (
+              <img
+                src={t.src}
+                srcset={t.srcset}
+                sizes={t.sizes}
+                alt={t.alt}
+                width={t.width}
+                height={t.height}
+                loading={t.eager ? 'eager' : 'lazy'}
+                decoding="async"
+              />
+            )}
+            <figcaption>
+              <span class="chip">{t.label}</span>
+            </figcaption>
+          </div>
+          <span class="tape" aria-hidden="true" hidden={!t.tape} />
+        </figure>
+      ))
+    }
+  </section>
+
+  <!--
+    Collage filter (fork 37), same pattern as the Projects lens filter: inline and
+    synchronous so /outside?cat=travel never paints the full collage first, ?cat=
+    synced with replaceState, unknown values fall back to All. As in Life.html, tilt,
+    nudge and tape follow each tile's position in the visible list, and a single
+    category shows every tile at 2x3. Without JS the full collage shows.
+  -->
+  <script is:inline define:vars={{ TILT, NUDGE }}>
+    const buttons = document.querySelectorAll('#collage-filters button[data-cat]');
+    const collage = document.getElementById('collage');
+    const tiles = collage.querySelectorAll('.tile');
+    const valid = new Set(Array.from(buttons, (b) => b.dataset.cat));
+
+    const apply = (cat, syncUrl) => {
+      if (!valid.has(cat)) cat = 'all';
+      buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.cat === cat)));
+      collage.classList.toggle('one', cat !== 'all');
+      let i = 0;
+      tiles.forEach((t) => {
+        const show = cat === 'all' || t.dataset.cat === cat;
+        t.hidden = !show;
+        if (!show) return;
+        t.style.setProperty('--r', TILT[i % TILT.length] + 'deg');
+        t.style.setProperty('--y', NUDGE[i % NUDGE.length] + 'px');
+        t.querySelector('.tape').hidden = i % 3 !== 0;
+        i++;
+      });
+      if (syncUrl) {
+        const url = new URL(location.href);
+        if (cat === 'all') url.searchParams.delete('cat');
+        else url.searchParams.set('cat', cat);
+        history.replaceState(history.state, '', url);
+      }
+    };
+
+    apply(new URLSearchParams(location.search).get('cat') ?? 'all', false);
+    buttons.forEach((b) => b.addEventListener('click', () => apply(b.dataset.cat, true)));
+  </script>
+
+  <section class="trip">
+    <div class="trip-text">
+      <p class="trip-label">Road trip, summer 2026</p>
+      <p class="trip-line">Irvine to Florida by car, on the way to the Disney internship.</p>
+    </div>
+    <svg class="route" viewBox="0 0 640 150" role="img" aria-label="Route from Irvine through Austin, New Orleans and Pensacola to Orlando">
+      <path
+        d="M20 70 C 140 40, 220 110, 290 100 S 410 70, 450 82 S 540 70, 560 84 S 610 112, 620 116"
+        fill="none"
+        stroke="#6B3E7A"
+        stroke-width="2.5"
+        stroke-dasharray="6 6"></path>
+      <circle cx="20" cy="70" r="7" fill="#6B3E7A"></circle>
+      <circle cx="290" cy="100" r="6" fill="#FAFAF8" stroke="#6B3E7A" stroke-width="2.5"></circle>
+      <circle cx="450" cy="82" r="6" fill="#FAFAF8" stroke="#6B3E7A" stroke-width="2.5"></circle>
+      <circle cx="560" cy="84" r="6" fill="#FAFAF8" stroke="#6B3E7A" stroke-width="2.5"></circle>
+      <circle cx="620" cy="116" r="7" fill="#6B3E7A"></circle>
+      <text x="20" y="46" text-anchor="start">Irvine</text>
+      <text x="290" y="132" text-anchor="middle">Austin</text>
+      <text x="450" y="58" text-anchor="middle">New Orleans</text>
+      <text class="pensacola" x="545" y="114" text-anchor="middle">Pensacola</text>
+      <text x="620" y="144" text-anchor="end">Orlando</text>
+    </svg>
+  </section>
+
+  <SiteFooter slot="footer">
+    <a class="back" href="/projects"><Arrow direction="left" /> Back to projects</a>
+    <ContactLinks layout="inline" email="label" />
+  </SiteFooter>
+</BaseLayout>
+
+<style>
+  .intro {
+    padding: 72px 0 40px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 32px;
+    justify-content: space-between;
+    align-items: flex-end;
+  }
+  .intro-text {
+    flex: 1 1 520px;
+    min-width: 0;
+  }
+  h1 {
+    margin: 0;
+    font-family: var(--font-serif);
+    font-weight: 400;
+    font-size: clamp(40px, 5vw, 60px);
+    letter-spacing: -0.015em;
+  }
+  .intro p {
+    margin: 16px 0 0;
+    max-width: 600px;
+    font-size: 18px;
+    line-height: 1.6;
+    color: var(--c-text-2);
+  }
+
+  /* Pills: outlined in the category color, solid when pressed. All is ink. */
+  .filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .filters button {
+    min-height: 44px;
+    padding: 0 16px;
+    border-radius: 999px;
+    font-size: 14px;
+    border: 1px solid var(--col);
+    background: transparent;
+    color: var(--col);
+  }
+  .filters button[aria-pressed='true'] {
+    background: var(--col);
+    color: var(--c-bg);
+  }
+
+  /* Collage */
+  .collage {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    grid-auto-rows: 100px;
+    grid-auto-flow: dense;
+    gap: 18px;
+    padding: 12px 6px 64px;
+  }
+  .tile {
+    margin: 0;
+    position: relative;
+    grid-column: span var(--w);
+    grid-row: span var(--h);
+    background: #ffffff;
+    box-shadow: 0 6px 18px rgba(22, 24, 29, 0.14);
+    transform: rotate(var(--r)) translateY(var(--y));
+    transition:
+      transform 0.25s ease,
+      box-shadow 0.25s ease;
+  }
+  .tile:hover {
+    transform: rotate(0deg) scale(1.03);
+    z-index: 5;
+    box-shadow: 0 14px 30px rgba(22, 24, 29, 0.22);
+  }
+  .one .tile {
+    grid-column: span 2;
+    grid-row: span 3;
+  }
+  .frame {
+    position: absolute;
+    inset: 7px;
+    overflow: hidden;
+    background: var(--bg);
+  }
+  .frame img,
+  .frame video {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: var(--pos);
+  }
+  figcaption {
+    position: absolute;
+    left: 10px;
+    bottom: 10px;
+    right: 10px;
+  }
+  .chip {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    padding: 4px 8px;
+    border-radius: 3px;
+    color: var(--c-bg);
+    background: var(--solid);
+  }
+  .tape {
+    position: absolute;
+    top: -10px;
+    left: 50%;
+    width: 84px;
+    height: 22px;
+    margin-left: -42px;
+    background: rgba(232, 214, 170, 0.75);
+    transform: rotate(calc(var(--r) * -2));
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+  }
+  .tape[hidden] {
+    display: none;
+  }
+
+  /* Road trip */
+  .trip {
+    border-top: 1px solid var(--c-ink);
+    padding: 28px 0 56px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 40px;
+    align-items: center;
+  }
+  .trip-text {
+    flex: 1 1 280px;
+    min-width: 0;
+  }
+  .trip-label {
+    margin: 0 0 10px;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--c-travel);
+  }
+  .trip-line {
+    margin: 0;
+    font-family: var(--font-serif);
+    font-size: 28px;
+    line-height: 1.25;
+  }
+  .route {
+    flex: 2 1 520px;
+    min-width: 0;
+    height: auto;
+  }
+  .route text {
+    font-family: var(--font-sans);
+    font-size: 14px;
+    fill: var(--c-ink);
+  }
+
+  /*
+   * Phones (forks 38, 39). Two columns, wide tiles span both, a single
+   * category shows 1x3. Long chips wrap with each line keeping its padding.
+   * Route labels go from 14 to 22 SVG units, about 12px at 390.
+   */
+  @media (max-width: 640px) {
+    .collage {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .tile {
+      grid-column: span var(--pw);
+    }
+    .one .tile {
+      grid-column: span 1;
+    }
+    figcaption {
+      line-height: 22px;
+    }
+    .chip {
+      -webkit-box-decoration-break: clone;
+      box-decoration-break: clone;
+    }
+    .route text {
+      font-size: 22px;
+    }
+    /* Centered, the larger label runs into the line to Orlando. Ending it at its anchor clears it. */
+    .route .pensacola {
+      text-anchor: end;
+    }
+  }
+
+  /* Green at rest and on hover, like the mockup. */
+  .back,
+  .back:hover {
+    color: var(--c-analytics);
+  }
+</style>

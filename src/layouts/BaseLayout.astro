@@ -1,6 +1,7 @@
 ---
 import { Font } from 'astro:assets';
 import SiteHeader from '../components/SiteHeader.astro';
+import { SITE_NAME, DEFAULT_OG, warnMissingSite } from '../data/site';
 import '../styles/global.css';
 
 interface Props {
@@ -11,6 +12,10 @@ interface Props {
   active?: 'projects' | 'outside';
   /** Lens color for body links on case study and deck pages. */
   accent?: 'analytics' | 'data' | 'strategy';
+  /** Open Graph image, a root-relative URL. Defaults to the site card. */
+  ogImage?: { src: string; width: number; height: number; alt: string };
+  /** Keep the page out of search results (the 404). */
+  noindex?: boolean;
 }
 
 const {
@@ -18,7 +23,15 @@ const {
   description = 'Luis Esparza. Analytics, data engineering and strategy.',
   active,
   accent,
+  ogImage = DEFAULT_OG,
+  noindex = false,
 } = Astro.props;
+
+// Absolute URLs need `site`; without it the tags that require one are left out.
+const site = Astro.site;
+if (!site) warnMissingSite();
+const canonical = site && new URL(Astro.url.pathname, site).href;
+const image = site && new URL(ogImage.src, site).href;
 ---
 
 <!doctype html>
@@ -28,6 +41,24 @@ const {
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
+    {noindex && <meta name="robots" content="noindex" />}
+    {canonical && !noindex && <link rel="canonical" href={canonical} />}
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={SITE_NAME} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    {canonical && !noindex && <meta property="og:url" content={canonical} />}
+    {
+      image && (
+        <>
+          <meta property="og:image" content={image} />
+          <meta property="og:image:width" content={String(ogImage.width)} />
+          <meta property="og:image:height" content={String(ogImage.height)} />
+          <meta property="og:image:alt" content={ogImage.alt} />
+        </>
+      )
+    }
+    <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" href="/favicon.ico" sizes="32x32" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />

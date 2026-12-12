@@ -18,5 +18,5 @@ let warned = false;
 export function warnMissingSite(): void {
   if (warned) return;
   warned = true;
-  console.warn('[meta] `site` is not set in astro.config.mjs, so og:image, og:url and canonical are left out. Set it in Phase 9.');
+  console.warn('[meta] `site` is not set in astro.config.mjs, so og:image, og:url and canonical are left out.');
 }

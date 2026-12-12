@@ -4,6 +4,10 @@ import mdx from '@astrojs/mdx';
 
 // https://astro.build/config
 export default defineConfig({
+  // Absolute base for canonical, og:url and og:image (fork 54). The free Vercel
+  // URL for now; swap in the custom domain when it is connected.
+  site: 'https://luis-portfolio3347.vercel.app',
+
   // URLs have no trailing slash (fork 55): /projects, not /projects/. vercel.json
   // redirects the slashed form; this makes dev behave the same way.
   trailingSlash: 'never',

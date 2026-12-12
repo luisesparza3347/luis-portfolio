@@ -4,6 +4,10 @@ import mdx from '@astrojs/mdx';
 
 // https://astro.build/config
 export default defineConfig({
+  // URLs have no trailing slash (fork 55): /projects, not /projects/. vercel.json
+  // redirects the slashed form; this makes dev behave the same way.
+  trailingSlash: 'never',
+
   // Case study and deck bodies are MDX so they can use the small block components.
   integrations: [mdx()],
 

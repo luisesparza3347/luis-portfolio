@@ -30,7 +30,9 @@ const {
 // Absolute URLs need `site`; without it the tags that require one are left out.
 const site = Astro.site;
 if (!site) warnMissingSite();
-const canonical = site && new URL(Astro.url.pathname, site).href;
+// No trailing slash (fork 55), to match the links and vercel.json. Home stays /.
+const path = Astro.url.pathname.replace(/\/+$/, '') || '/';
+const canonical = site && new URL(path, site).href;
 const image = site && new URL(ogImage.src, site).href;
 ---
 
